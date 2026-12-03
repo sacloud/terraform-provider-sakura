@@ -160,7 +160,7 @@ func (r *objectStorageBucketReplicationConfigResource) Read(ctx context.Context,
 		resp.Diagnostics.AddError("Read: API Error", fmt.Sprintf("failed to read replication settings for Object Storage Bucket[%s]: %s", src, err))
 		return
 	} else {
-		dst = res.DestBucket.Name.Value
+		dst = string(res.DestBucket.Name)
 	}
 
 	state.updateState(siteId, src, dst)

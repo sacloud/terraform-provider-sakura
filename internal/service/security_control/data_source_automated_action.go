@@ -119,7 +119,7 @@ func (d *automatedActionDataSource) Read(ctx context.Context, req datasource.Rea
 	var res *v1.AutomatedActionOutput
 	var err error
 	if utils.IsKnown(data.Name) {
-		aas, err := aaOp.List(ctx, v1.AutomatedActionsListParams{PageSize: v1.NewOptInt(100)})
+		aas, err := aaOp.List(ctx, v1.ListAutomatedActionsParams{PageSize: v1.NewOptInt(100)})
 		if err != nil {
 			resp.Diagnostics.AddError("Read: API Error", fmt.Sprintf("failed to list Security Control's Automated Action resources: %s", err))
 			return

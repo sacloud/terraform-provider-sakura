@@ -169,7 +169,7 @@ func (r *objectStoragePermissionResource) Create(ctx context.Context, req resour
 		return
 	}
 
-	permissionID := strconv.FormatInt(int64(permission.ID.Value), 10)
+	permissionID := strconv.FormatInt(int64(permission.ID), 10)
 	accessKey, err := permissionOp.CreateAccessKey(ctx, permissionID)
 	if err != nil {
 		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to create Object Storage Permission Access Key: %s", err.Error()))
@@ -177,8 +177,8 @@ func (r *objectStoragePermissionResource) Create(ctx context.Context, req resour
 	}
 
 	plan.ID = types.StringValue(permissionID)
-	plan.AccessKey = types.StringValue(string(accessKey.ID.Value))
-	plan.SecretKey = types.StringValue(string(accessKey.Secret.Value))
+	plan.AccessKey = types.StringValue(string(accessKey.ID))
+	plan.SecretKey = types.StringValue(string(accessKey.Secret))
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
@@ -203,13 +203,13 @@ func (r *objectStoragePermissionResource) Read(ctx context.Context, req resource
 		return
 	}
 
-	state.Name = types.StringValue(string(permission.DisplayName.Value))
+	state.Name = types.StringValue(string(permission.DisplayName))
 	state.BucketControls = make([]*objectStorageBucketControlModel, 0, len(permission.BucketControls))
 	for _, bc := range permission.BucketControls {
 		state.BucketControls = append(state.BucketControls, &objectStorageBucketControlModel{
-			Bucket:   types.StringValue(string(bc.BucketName.Value)),
-			CanRead:  types.BoolValue(bool(bc.CanRead.Value)),
-			CanWrite: types.BoolValue(bool(bc.CanWrite.Value)),
+			Bucket:   types.StringValue(string(bc.BucketName)),
+			CanRead:  types.BoolValue(bool(bc.CanRead)),
+			CanWrite: types.BoolValue(bool(bc.CanWrite)),
 		})
 	}
 
@@ -270,13 +270,13 @@ func (r *objectStoragePermissionResource) Delete(ctx context.Context, req resour
 	}
 }
 
-func getBucketControls(model *objectStoragePermissionResourceModel) v2.BucketControls {
-	bucketControls := make(v2.BucketControls, 0, len(model.BucketControls))
+func getBucketControls(model *objectStoragePermissionResourceModel) v2.BucketControlsBody {
+	bucketControls := make(v2.BucketControlsBody, 0, len(model.BucketControls))
 	for _, bc := range model.BucketControls {
-		bucketControls = append(bucketControls, v2.BucketControlsItem{
-			BucketName: v2.NewOptBucketName(v2.BucketName(bc.Bucket.ValueString())),
-			CanRead:    v2.NewOptCanRead(v2.CanRead(bc.CanRead.ValueBool())),
-			CanWrite:   v2.NewOptCanWrite(v2.CanWrite(bc.CanWrite.ValueBool())),
+		bucketControls = append(bucketControls, v2.BucketControlsBodyItem{
+			BucketName: v2.BucketName(bc.Bucket.ValueString()),
+			CanRead:    v2.CanRead(bc.CanRead.ValueBool()),
+			CanWrite:   v2.CanWrite(bc.CanWrite.ValueBool()),
 		})
 	}
 	return bucketControls

@@ -58,8 +58,8 @@ func expandServersIPAddresses(d types.List) []v1.ModelsRemarkServerRemark {
 	return servers
 }
 
-func expandSEGCreateRequest(d *segResourceModel) v1.ModelsApplianceApplianceCreateRequest {
-	return v1.ModelsApplianceApplianceCreateRequest{
+func expandSEGCreateRequest(d *segResourceModel) v1.ModelsApplianceCreateServiceEndpointGatewayRequest {
+	return v1.ModelsApplianceCreateServiceEndpointGatewayRequest{
 		Appliance: v1.ModelsApplianceApplianceCreateBody{
 			Remark: v1.ModelsRemarkApplianceCreateRemark{
 				Switch: v1.ModelsRemarkSwitchRemark{
@@ -74,10 +74,10 @@ func expandSEGCreateRequest(d *segResourceModel) v1.ModelsApplianceApplianceCrea
 	}
 }
 
-func expandSEGUpdateRequest(d *segResourceModel) v1.ModelsApplianceApplianceUpdateRequest {
+func expandSEGUpdateRequest(d *segResourceModel) v1.ModelsApplianceUpdateServiceEndpointGatewayRequest {
 	dnsForwardSetting := expandDNSForwardingSettings(d.DNSForwarding)
 	enabledServices := expandEndpointSetting(d.EndpointSetting)
-	return v1.ModelsApplianceApplianceUpdateRequest{
+	return v1.ModelsApplianceUpdateServiceEndpointGatewayRequest{
 		Appliance: v1.ModelsApplianceApplianceUpdateBody{
 			Settings: v1.ModelsSettingsApplianceSettings{
 				ServiceEndpointGateway: v1.ModelsSettingsServiceEndpointGatewaySettings{

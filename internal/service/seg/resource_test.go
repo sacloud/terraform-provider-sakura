@@ -53,7 +53,7 @@ func TestAccSakuraSEG_basic(t *testing.T) {
 				Config: test.BuildConfigWithArgs(testAccSakuraSEGBasic, rand, objectStorageEndpoint1, objectStorageEndpoint2, monitoringSuiteEndpoint, containerRegistryEndpoint, dnsPrivateHostedZone, dnsUpstreamServer1, dnsUpstreamServer2),
 				Check: resource.ComposeTestCheckFunc(
 					testCheckSakuraSEGExists(resourceName),
-					resource.TestCheckResourceAttr(resourceName, "zone", "tk1b"),
+					resource.TestCheckResourceAttr(resourceName, "zone", "is1c"),
 					resource.TestCheckResourceAttrPair(resourceName, "vswitch_id", "sakura_vswitch.foobar", "id"),
 					resource.TestCheckResourceAttr(resourceName, "server_ip_addresses.0", "192.168.128.31"),
 					resource.TestCheckResourceAttr(resourceName, "netmask", "28"),
@@ -81,7 +81,7 @@ func TestAccSakuraSEG_basic(t *testing.T) {
 				Config: test.BuildConfigWithArgs(testAccSakuraSEGUpdate, rand, objectStorageEndpoint1),
 				Check: resource.ComposeTestCheckFunc(
 					testCheckSakuraSEGExists(resourceName),
-					resource.TestCheckResourceAttr(resourceName, "zone", "tk1b"),
+					resource.TestCheckResourceAttr(resourceName, "zone", "is1c"),
 					resource.TestCheckResourceAttrPair(resourceName, "vswitch_id", "sakura_vswitch.foobar", "id"),
 					resource.TestCheckResourceAttr(resourceName, "server_ip_addresses.0", "192.168.128.129"),
 					resource.TestCheckResourceAttr(resourceName, "netmask", "28"),
@@ -214,11 +214,11 @@ func testGetImportSpecificationFromState(t *testing.T, resourceName string) reso
 const testAccSakuraSEGBasic = `
 resource "sakura_vswitch" "foobar" {
 	name = "{{ .arg0 }}"
-	zone = "tk1b"
+	zone = "is1c"
 }
 
 resource "sakura_seg" "foobar" {
-	zone        = "tk1b"
+	zone        = "is1c"
 	vswitch_id  = sakura_vswitch.foobar.id
 	server_ip_addresses = ["192.168.128.31"]
 	netmask     = 28
@@ -242,11 +242,11 @@ resource "sakura_seg" "foobar" {
 const testAccSakuraSEGUpdate = `
 resource "sakura_vswitch" "foobar" {
 	name = "{{ .arg0 }}"
-	zone = "tk1b"
+	zone = "is1c"
 }
 
 resource "sakura_seg" "foobar" {
-	zone        = "tk1b"
+	zone        = "is1c"
 	vswitch_id  = sakura_vswitch.foobar.id
 	server_ip_addresses = ["192.168.128.129"]
 	netmask     = 28
@@ -260,11 +260,11 @@ resource "sakura_seg" "foobar" {
 const testAccSakuraSEGWithoutDNS = `
 resource "sakura_vswitch" "foobar" {
 	name = "{{ .arg0 }}"
-	zone = "tk1b"
+	zone = "is1c"
 }
 
 resource "sakura_seg" "foobar" {
-	zone        = "tk1b"
+	zone        = "is1c"
 	vswitch_id  = sakura_vswitch.foobar.id
 	server_ip_addresses = ["192.168.128.31"]
 	netmask     = 28

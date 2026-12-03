@@ -134,7 +134,7 @@ func testCheckSakuraObjectStoragePermissionExists(n string) resource.TestCheckFu
 			return err
 		}
 
-		if utils.ItoA(permission.ID.Value) != rs.Primary.ID {
+		if utils.ItoA(int(permission.ID)) != rs.Primary.ID {
 			return fmt.Errorf("resource Object Storage Permission[%s] not found", rs.Primary.ID)
 		}
 

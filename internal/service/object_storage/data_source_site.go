@@ -141,7 +141,7 @@ func (d *objectStorageSiteDataSource) Read(ctx context.Context, req datasource.R
 		return
 	}
 
-	var site *v2.ModelCluster
+	var site *v2.ClusterResponseBody
 	var err error
 	if data.ID.ValueString() == "" && data.DisplayName.ValueString() == "" {
 		site, err = getSite(d.fedClient, ctx, "isk01", "")
@@ -153,7 +153,7 @@ func (d *objectStorageSiteDataSource) Read(ctx context.Context, req datasource.R
 		return
 	}
 
-	siteID := site.ID.Value
+	siteID := site.ID
 	siteClient, err := objectstorage.NewSiteClient(d.saClient, siteID)
 	if err != nil {
 		resp.Diagnostics.AddError("Read: Client Error", fmt.Sprintf("failed to create object storage site client: %s", err))
@@ -168,26 +168,26 @@ func (d *objectStorageSiteDataSource) Read(ctx context.Context, req datasource.R
 	}
 
 	data.ID = types.StringValue(siteID)
-	data.DisplayName = types.StringValue(site.DisplayName.Value)
-	data.DisplayOrder = types.Int32Value(int32(site.DisplayOrder.Value))
-	data.Endpoint = types.StringValue(site.EndpointBase.Value)
-	data.IamEndpoint = types.StringValue(site.IamEndpoint.Value)
-	data.S3Endpoint = types.StringValue(site.S3Endpoint.Value)
-	data.Region = types.StringValue(site.Region.Value)
+	data.DisplayName = types.StringValue(site.DisplayName)
+	data.DisplayOrder = types.Int32Value(int32(site.DisplayOrder))
+	data.Endpoint = types.StringValue(site.EndpointBase)
+	// The v2 site response no longer includes the IAM endpoint.
+	data.IamEndpoint = types.StringNull()
+	data.S3Endpoint = types.StringValue(site.S3Endpoint)
+	data.Region = types.StringValue(site.Region)
 	data.ApiZone = common.StringsToTset(site.APIZone)
 	data.StorageZone = common.StringsToTset(site.StorageZone)
-	statusCodeValue := status.StatusCode.Value
 	data.Status = &objectStorageSiteStatusModel{
-		AcceptNew: types.BoolValue(status.AcceptNew.Value),
-		Message:   types.StringValue(status.Message.Value),
-		StartedAt: types.StringValue(status.StartedAt.Value.String()),
-		Code:      types.Int64Value(int64(statusCodeValue.ID.Value)),
-		Status:    types.StringValue(statusCodeValue.Status.Value),
+		AcceptNew: types.BoolValue(status.AcceptNew),
+		Message:   types.StringValue(status.Message),
+		StartedAt: types.StringValue(status.StartedAt.String()),
+		Code:      types.Int64Value(int64(status.StatusCode.ID)),
+		Status:    types.StringValue(status.StatusCode.Status),
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func getSite(client *objectstorage.FedClient, ctx context.Context, id string, displayName string) (*v2.ModelCluster, error) {
+func getSite(client *objectstorage.FedClient, ctx context.Context, id string, displayName string) (*v2.ClusterResponseBody, error) {
 	siteOp := objectstorage.NewSiteOp(client)
 
 	if id != "" {
@@ -202,7 +202,7 @@ func getSite(client *objectstorage.FedClient, ctx context.Context, id string, di
 			return nil, err
 		}
 		for i, s := range sites {
-			if strings.HasPrefix(s.DisplayName.Value, displayName) || strings.HasPrefix(s.DisplayNameJa.Value, displayName) || strings.HasPrefix(s.DisplayNameEnUs.Value, displayName) {
+			if strings.HasPrefix(s.DisplayName, displayName) || strings.HasPrefix(s.DisplayNameJa, displayName) || strings.HasPrefix(s.DisplayNameEnUs, displayName) {
 				return &sites[i], nil
 			}
 		}

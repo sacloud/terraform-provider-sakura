@@ -154,7 +154,7 @@ func (r *objectStorageBucketEncryptionConfigResource) Read(ctx context.Context, 
 		resp.Diagnostics.AddError("Read: API Error", fmt.Sprintf("failed to read encryption settings for Object Storage Bucket[%s]: %s", bucket, err))
 		return
 	} else {
-		keyId = string(res.KmsKeyID.Value)
+		keyId = string(res.KmsKeyID)
 	}
 
 	state.updateState(siteId, bucket, keyId)
