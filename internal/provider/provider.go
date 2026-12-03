@@ -206,8 +206,7 @@ func (p *sakuraProvider) Configure(ctx context.Context, req provider.ConfigureRe
 		return
 	}
 
-	if utils.IsKnown(config.ServicePrincipalKeyKID) {
-	} else if utils.IsKnown(config.ServicePrincipalKeyID) {
+	if utils.IsKnown(config.ServicePrincipalKeyID) && !utils.IsKnown(config.ServicePrincipalKeyKID) {
 		resp.Diagnostics.AddWarning("Deprecated Configuration", "The `service_principal_key_id` attribute is deprecated and will be removed in the future. Use `service_principal_key_kid` instead.")
 	}
 
