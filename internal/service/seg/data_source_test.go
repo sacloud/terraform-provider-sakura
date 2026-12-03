@@ -24,7 +24,7 @@ func TestAccSakuraDataSourceSEG_basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					test.CheckSakuraDataSourceExists(resourceName),
 					resource.TestCheckResourceAttrPair(resourceName, "vswitch_id", "sakura_vswitch.foobar", "id"),
-					resource.TestCheckResourceAttr(resourceName, "zone", "tk1b"),
+					resource.TestCheckResourceAttr(resourceName, "zone", "is1c"),
 					resource.TestCheckResourceAttr(resourceName, "server_ip_addresses.0", "192.168.100.10"),
 					resource.TestCheckResourceAttr(resourceName, "netmask", "28"),
 					resource.TestCheckResourceAttr(resourceName, "endpoint_setting.object_storage_endpoints.0", objectStorageEndpointDatasource),
@@ -38,10 +38,10 @@ func TestAccSakuraDataSourceSEG_basic(t *testing.T) {
 var testAccSakuraDataSourceSEGBasic = `
 resource "sakura_vswitch" "foobar" {
 	name = "{{ .arg0 }}"
-	zone = "tk1b"
+	zone = "is1c"
 }
 resource "sakura_seg" "foobar" {
-	zone        = "tk1b"
+	zone        = "is1c"
 	vswitch_id  = sakura_vswitch.foobar.id
 	server_ip_addresses = ["192.168.100.10"]
 	netmask     = 28
@@ -52,5 +52,5 @@ resource "sakura_seg" "foobar" {
 }
 data "sakura_seg" "foobar" {
 	id = sakura_seg.foobar.id
-	zone = "tk1b"
+	zone = "is1c"
 }`

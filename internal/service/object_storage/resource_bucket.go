@@ -130,7 +130,7 @@ func (r *objectStorageBucketResource) Create(ctx context.Context, req resource.C
 		return
 	}
 
-	plan.updateState(bucket.Name.Value, siteId)
+	plan.updateState(bucket.Name, siteId)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
