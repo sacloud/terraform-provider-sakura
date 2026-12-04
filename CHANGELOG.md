@@ -1,5 +1,11 @@
 # Changelog
 
+## [v3.16.1](https://github.com/sacloud/terraform-provider-sakura/compare/v3.16.0...v3.16.1) - 2026-12-04
+
+### Other Changes
+- Update sacloud-sdk-go to v0.9.0 by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/401
+- networking_suite: Add sakura_networking_suite_address resource by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/403
+
 ## [v3.16.0](https://github.com/sacloud/terraform-provider-sakura/compare/v3.15.2...v3.16.0) - 2026-11-27
 
 ### 🚀 New Features
