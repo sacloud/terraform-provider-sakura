@@ -35,5 +35,5 @@ data "sakura_networking_suite_address" "by_ip" {
 
 ### Read-Only
 
-- `address_type` (String) The address type.
-- `ip_version` (String) The IP version.
+- `address_type` (String) The address type. This will be one of [`EPHEMERAL_ADDRESS`/`SERVICE_ENDPOINT_GATEWAY_ADDRESS`]
+- `ip_version` (String) The IP version. This will be one of [`IPv4`]

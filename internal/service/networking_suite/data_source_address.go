@@ -15,6 +15,7 @@ import (
 	v1 "github.com/sacloud/sacloud-sdk-go/api/networking-suite/apis/v1"
 	"github.com/sacloud/terraform-provider-sakura/internal/common"
 	"github.com/sacloud/terraform-provider-sakura/internal/common/utils"
+	"github.com/sacloud/terraform-provider-sakura/internal/desc"
 	sctypes "github.com/sacloud/terraform-provider-sakura/internal/types"
 )
 
@@ -66,11 +67,11 @@ func (r *addressDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 			},
 			"address_type": schema.StringAttribute{
 				Computed:    true,
-				Description: "The address type.",
+				Description: desc.Sprintf("The address type. This will be one of [%s]", []string{"EPHEMERAL_ADDRESS", "SERVICE_ENDPOINT_GATEWAY_ADDRESS"}),
 			},
 			"ip_version": schema.StringAttribute{
 				Computed:    true,
-				Description: "The IP version.",
+				Description: desc.Sprintf("The IP version. This will be one of [%s]", []string{"IPv4"}),
 			},
 		},
 	}

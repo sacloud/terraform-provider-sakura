@@ -20,6 +20,7 @@ import (
 	"github.com/sacloud/sacloud-sdk-go/common/saclient"
 	"github.com/sacloud/terraform-provider-sakura/internal/common"
 	"github.com/sacloud/terraform-provider-sakura/internal/common/utils"
+	"github.com/sacloud/terraform-provider-sakura/internal/desc"
 	sctypes "github.com/sacloud/terraform-provider-sakura/internal/types"
 )
 
@@ -72,14 +73,14 @@ func (r *addressResource) Schema(ctx context.Context, _ resource.SchemaRequest, 
 			},
 			"address_type": schema.StringAttribute{
 				Computed:    true,
-				Description: "The address type.",
+				Description: desc.Sprintf("The address type. This will be one of [%s]", []string{"SERVICE_ENDPOINT_GATEWAY_ADDRESS"}),
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 			"ip_version": schema.StringAttribute{
 				Computed:    true,
-				Description: "The IP version.",
+				Description: desc.Sprintf("The IP version. This will be one of [%s]", []string{"IPv4"}),
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},

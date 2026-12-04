@@ -40,8 +40,8 @@ resource "sakura_networking_suite_address" "auto" {
 
 ### Read-Only
 
-- `address_type` (String) The address type.
-- `ip_version` (String) The IP version.
+- `address_type` (String) The address type. This will be one of [`SERVICE_ENDPOINT_GATEWAY_ADDRESS`]
+- `ip_version` (String) The IP version. This will be one of [`IPv4`]
 - `srn` (String) The SRN of the Networking Suite Address.
 
 <a id="nestedatt--timeouts"></a>
