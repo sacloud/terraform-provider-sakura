@@ -338,33 +338,56 @@ func (r *apprunSharedResource) Schema(ctx context.Context, req resource.SchemaRe
 }
 
 func (r *apprunSharedResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var config apprunSharedResourceModel
-	resp.Diagnostics.Append(req.Config.Get(ctx, &config)...)
+	var components types.List
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("components"), &components)...)
+	if resp.Diagnostics.HasError() || !utils.IsKnown(components) {
+		return
+	}
+
+	var componentObjects []types.Object
+	resp.Diagnostics.Append(components.ElementsAs(ctx, &componentObjects, false)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	for cIndex, component := range config.Components {
-		if !utils.IsKnown(component.Env) || !utils.IsKnown(component.Secret) {
+	for cIndex, component := range componentObjects {
+		if !utils.IsKnown(component) {
+			continue
+		}
+
+		componentPath := path.Root("components").AtListIndex(cIndex)
+		var env types.Set
+		var secretList types.List
+		resp.Diagnostics.Append(req.Config.GetAttribute(ctx, componentPath.AtName("env"), &env)...)
+		resp.Diagnostics.Append(req.Config.GetAttribute(ctx, componentPath.AtName("secret"), &secretList)...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		if !utils.IsKnown(env) || !utils.IsKnown(secretList) {
 			continue
 		}
 
 		var envs []apprunSharedComponentEnvModel
-		resp.Diagnostics.Append(component.Env.ElementsAs(ctx, &envs, false)...)
+		resp.Diagnostics.Append(env.ElementsAs(ctx, &envs, true)...)
 		if resp.Diagnostics.HasError() {
 			return
 		}
 		keys := make(map[string]struct{}, len(envs))
 		for _, env := range envs {
-			keys[env.Key.ValueString()] = struct{}{}
+			if utils.IsKnown(env.Key) {
+				keys[env.Key.ValueString()] = struct{}{}
+			}
 		}
 
 		var secrets []apprunSharedComponentSecretModel
-		resp.Diagnostics.Append(component.Secret.ElementsAs(ctx, &secrets, false)...)
+		resp.Diagnostics.Append(secretList.ElementsAs(ctx, &secrets, true)...)
 		if resp.Diagnostics.HasError() {
 			return
 		}
 		for i, secret := range secrets {
+			if !utils.IsKnown(secret.Key) {
+				continue
+			}
 			if _, ok := keys[secret.Key.ValueString()]; ok {
 				resp.Diagnostics.AddAttributeError(
 					path.Root("components").AtListIndex(cIndex).AtName("secret").AtListIndex(i).AtName("key"),

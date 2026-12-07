@@ -452,6 +452,34 @@ func TestAccSakuraApprunShared_withPacketFilter(t *testing.T) {
 	})
 }
 
+func TestAccSakuraApprunShared_withVariablesPlanOnly(t *testing.T) {
+	for name, c := range map[string]struct {
+		secretKey   string
+		expectError *regexp.Regexp
+	}{
+		"distinct keys": {secretKey: "SECRET"},
+		"duplicate key": {
+			secretKey:   "PLAIN",
+			expectError: regexp.MustCompile("Duplicate env and secret key"),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			resource.Test(t, resource.TestCase{
+				PreCheck:                 func() { test.AccPreCheck(t) },
+				ProtoV6ProviderFactories: test.AccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{
+					{
+						Config:             test.BuildConfigWithArgs(testAccSakuraApprunShared_withVariablesPlanOnly, test.RandomName(), c.secretKey),
+						PlanOnly:           true,
+						ExpectNonEmptyPlan: true,
+						ExpectError:        c.expectError,
+					},
+				},
+			})
+		})
+	}
+}
+
 func TestAccImportSakuraApprunShared_basic(t *testing.T) {
 	test.SkipIfEnvIsNotSet(t, "SAKURA_CONTAINER_REGISTRY_USER_PASSWORD")
 	rand := test.RandomName()
@@ -1030,6 +1058,56 @@ resource "sakura_apprun_shared" "foobar" {
     version_index = 1
     percent       = 99
   }]
+}
+`
+
+const testAccSakuraApprunShared_withVariablesPlanOnly = `
+variable "allowed_ips" {
+  type    = list(string)
+  default = ["192.0.2.1"]
+}
+
+variable "env_keys" {
+  type    = list(string)
+  default = ["PLAIN"]
+}
+
+variable "secret_keys" {
+  type    = list(string)
+  default = ["{{ .arg1 }}"]
+}
+
+resource "sakura_apprun_shared" "foobar" {
+  name            = "{{ .arg0 }}"
+  timeout_seconds = 60
+  port            = 8080
+  min_scale       = 0
+  max_scale       = 1
+
+  components = [{
+    name       = "app"
+    max_cpu    = "0.5"
+    max_memory = "1Gi"
+    deploy_source = {
+      container_registry = {
+        image = "sakura-oss-dev.sakuracr.jp/test:latest"
+      }
+    }
+    env = [for key in var.env_keys : {
+      key   = key
+      value = "test-value"
+    }]
+    secret = [for key in var.secret_keys : {
+      key              = key
+      value_wo         = "test-secret"
+      value_wo_version = 1
+    }]
+  }]
+
+  packet_filter = {
+    enabled  = true
+    settings = [for ip in var.allowed_ips : { from_ip = ip, from_ip_prefix_length = 32 }]
+  }
 }
 `
 
