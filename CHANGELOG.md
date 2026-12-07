@@ -1,5 +1,14 @@
 # Changelog
 
+## [v3.16.1](https://github.com/sacloud/terraform-provider-sakura/compare/v3.16.0...v3.16.1) - 2026-12-07
+
+### Other Changes
+- Update sacloud-sdk-go to v0.9.0 by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/401
+- networking_suite: Add sakura_networking_suite_address resource by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/403
+- server: Prefer resource zone for networking suite API. fix #399 by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/407
+- apprun_shared: improve ValidateConfig to support unknown values. fix #405 by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/408
+- docs: Update description and examples. ref #404 #406 by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/409
+
 ## [v3.16.0](https://github.com/sacloud/terraform-provider-sakura/compare/v3.15.2...v3.16.0) - 2026-11-27
 
 ### 🚀 New Features
