@@ -502,7 +502,7 @@ func (r *serverResource) Create(ctx context.Context, req resource.CreateRequest,
 	// Networking SuiteのNICは未接続・停止状態で作成し、接続が完了してから起動する。
 	if hasNetworkingSuiteNIC(plan.NetworkInterface) {
 		if err := createNetworkingSuiteConnections(ctx, r.client, zone, server, plan.NetworkInterface); err != nil {
-			if de := deleteNetworkingSuiteConnections(ctx, r.client, plan.NetworkInterface); de != nil {
+			if de := deleteNetworkingSuiteConnections(ctx, r.client, zone, plan.NetworkInterface); de != nil {
 				resp.Diagnostics.AddError("Create: Cleanup Error after Networking Suite Connection Failure", fmt.Sprintf("failed to remove Networking Suite connections for Server[%s]. Delete the remaining connections and server manually: %s", server.ID, de))
 				return
 			}
@@ -597,7 +597,7 @@ func (r *serverResource) Update(ctx context.Context, req resource.UpdateRequest,
 				return
 			}
 		}
-		if err := deleteNetworkingSuiteConnections(ctx, r.client, state.NetworkInterface); err != nil {
+		if err := deleteNetworkingSuiteConnections(ctx, r.client, zone, state.NetworkInterface); err != nil {
 			resp.Diagnostics.AddError("Update: Networking Suite Error before server update", fmt.Sprintf("failed to delete Networking Suite connections: %s", err))
 			return
 		}
@@ -685,7 +685,7 @@ func (r *serverResource) Delete(ctx context.Context, req resource.DeleteRequest,
 		}
 	}
 	// サーバーの削除前に、stateで管理しているNetworking Suiteの接続を解除する。
-	if err := deleteNetworkingSuiteConnections(ctx, r.client, state.NetworkInterface); err != nil {
+	if err := deleteNetworkingSuiteConnections(ctx, r.client, zone, state.NetworkInterface); err != nil {
 		resp.Diagnostics.AddError("Delete: Networking Suite Error", err.Error())
 		return
 	}
@@ -982,7 +982,11 @@ func createNetworkingSuiteConnections(ctx context.Context, client *common.APICli
 			nics[i].SRN = sctypes.SRNNull()
 		}
 	}
-	apiClient, err := networkingsuite.NewClient(client.SaClient)
+	zonedClient, err := client.SaClient.DupWith(saclient.WithZone(zone))
+	if err != nil {
+		return fmt.Errorf("failed to configure networking suite API client for zone[%s]: %w", zone, err)
+	}
+	apiClient, err := networkingsuite.NewClient(zonedClient)
 	if err != nil {
 		return fmt.Errorf("failed to create networking suite API client: %w", err)
 	}
@@ -1015,12 +1019,16 @@ func connectNetworkingSuiteNICs(ctx context.Context, op networkingsuite.Interfac
 	return nil
 }
 
-func deleteNetworkingSuiteConnections(ctx context.Context, client *common.APIClient, nics []serverNetworkInterfaceModel) error {
+func deleteNetworkingSuiteConnections(ctx context.Context, client *common.APIClient, zone string, nics []serverNetworkInterfaceModel) error {
 	if !hasNetworkingSuiteNIC(nics) {
 		return nil
 	}
 
-	apiClient, err := networkingsuite.NewClient(client.SaClient)
+	zonedClient, err := client.SaClient.DupWith(saclient.WithZone(zone))
+	if err != nil {
+		return fmt.Errorf("failed to configure networking suite API client for zone[%s]: %w", zone, err)
+	}
+	apiClient, err := networkingsuite.NewClient(zonedClient)
 	if err != nil {
 		return fmt.Errorf("failed to create networking suite API client: %w", err)
 	}
