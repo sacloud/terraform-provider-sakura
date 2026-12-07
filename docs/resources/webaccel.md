@@ -4,11 +4,14 @@ page_title: "sakura_webaccel Resource - sakura"
 subcategory: "Networking"
 description: |-
   Manages a WebAccel site.
+  Limitation: Put depends_on in sub-resources, e.g activation/acl/etc, to avoid race conditions. Don't run sub-resources concurrently.
 ---
 
 # sakura_webaccel (Resource)
 
 Manages a WebAccel site.
+
+Limitation: Put depends_on in sub-resources, e.g activation/acl/etc, to avoid race conditions. Don't run sub-resources concurrently.
 
 ## Example Usage
 

@@ -17,6 +17,7 @@ resource "sakura_apigw_route" "foobar" {
     restricted_by = "allowIps"
     ips = ["192.168.0.1"]
   }
+  # Currently, group is required because 0 group causes validation error.
   groups = [{
     id = data.sakura_apigw_group.foobar.id,
     enabled = true
