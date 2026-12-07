@@ -20,6 +20,9 @@ resource "sakura_webaccel_acl" "foobar" {
     "deny 198.51.100.0",
     "allow all",
   ])
+
+  # if you want to ensure the ACL is applied after the activation, use depends_on to avoid race conditions
+  depends_on = [sakura_webaccel_activation.foobar]
 }
 ```
 

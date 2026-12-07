@@ -316,7 +316,8 @@ func (r *webAccelResource) Schema(ctx context.Context, _ resource.SchemaRequest,
 				},
 			},
 		},
-		MarkdownDescription: "Manages a WebAccel site.",
+		MarkdownDescription: "Manages a WebAccel site.\n\n" +
+			"Limitation: Put depends_on in sub-resources, e.g activation/acl/etc, to avoid race conditions. Don't run sub-resources concurrently.",
 	}
 }
 
