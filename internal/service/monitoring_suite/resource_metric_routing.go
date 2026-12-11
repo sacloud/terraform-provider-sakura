@@ -83,7 +83,7 @@ func (r *metricRoutingResource) Schema(ctx context.Context, _ resource.SchemaReq
 			}),
 		},
 		MarkdownDescription: `Manages a Monitoring Suite Metric Routing.
-If you want to get publisher_code and variant value, check publishers API: https://manual.sakura.ad.jp/api/cloud/monitoring-suite/#tag/連携サービス/operation/publishers_list
+The values for publisher_code and variant can be retrieved via the API. For more details, please refer to our API document: https://manual.sakura.ad.jp/api/cloud/portal/monitoring-suite-api/index.html#tag/連携サービス
 		`,
 	}
 }
