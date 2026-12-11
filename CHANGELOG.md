@@ -1,5 +1,11 @@
 # Changelog
 
+## [v3.16.2](https://github.com/sacloud/terraform-provider-sakura/compare/v3.16.1...v3.16.2) - 2026-12-11
+
+### Other Changes
+- getting rid of `common.Config` by @shyouhei in https://github.com/sacloud/terraform-provider-sakura/pull/392
+- monitoring_suite: fix broken link in routing resources and unclear text by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/412
+
 ## [v3.16.1](https://github.com/sacloud/terraform-provider-sakura/compare/v3.16.0...v3.16.1) - 2026-12-07
 
 ### Other Changes
