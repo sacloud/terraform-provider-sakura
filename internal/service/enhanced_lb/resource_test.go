@@ -12,7 +12,10 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 	"github.com/sacloud/sacloud-sdk-go/api/iaas"
 	"github.com/sacloud/terraform-provider-sakura/internal/common"
 	"github.com/sacloud/terraform-provider-sakura/internal/test"
@@ -163,6 +166,37 @@ func TestAccSakuraEnhancedLB_basic(t *testing.T) {
 				),
 			},
 		},
+	})
+}
+
+func TestAccSakuraEnhancedLB_updateEmptyLists(t *testing.T) {
+	resourceName := "sakura_enhanced_lb.foobar"
+	name := test.RandomName()
+	var elb iaas.ProxyLB
+	var steps []resource.TestStep
+	// Changing description forces Update even when the list configuration is unchanged.
+	for i, value := range []string{"null", "[]", "[]", "null", "null"} {
+		description := fmt.Sprintf("empty-lists-%d", i)
+		var check knownvalue.Check = knownvalue.Null()
+		if value == "[]" {
+			check = knownvalue.ListSizeExact(0)
+		}
+		steps = append(steps, resource.TestStep{
+			Config: test.BuildConfigWithArgs(testAccSakuraEnhancedLB_emptyLists, name, description, value),
+			Check:  testCheckSakuraEnhancedLBExists(resourceName, &elb),
+			ConfigStateChecks: []statecheck.StateCheck{
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("description"), knownvalue.StringExact(description)),
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("server"), check),
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("rule"), check),
+				statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("bind_port").AtSliceIndex(0).AtMapKey("response_header"), check),
+			},
+		})
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { test.AccPreCheck(t) },
+		ProtoV6ProviderFactories: test.AccProtoV6ProviderFactories,
+		CheckDestroy:             testCheckSakuraEnhancedLBDestroy,
+		Steps:                    steps,
 	})
 }
 
@@ -439,6 +473,26 @@ resource "sakura_server" "foobar" {
     upstream = "shared"
   }]
   force_shutdown = true
+}
+`
+
+var testAccSakuraEnhancedLB_emptyLists = `
+resource "sakura_enhanced_lb" "foobar" {
+  name        = "{{ .arg0 }}"
+  description = "{{ .arg1 }}"
+
+  health_check = {
+    protocol = "tcp"
+  }
+
+  bind_port = [{
+    proxy_mode      = "http"
+    port            = 80
+    response_header = {{ .arg2 }}
+  }]
+
+  server = {{ .arg2 }}
+  rule   = {{ .arg2 }}
 }
 `
 

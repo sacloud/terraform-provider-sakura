@@ -182,11 +182,11 @@ func (model *enhancedLBBaseModel) updateState(ctx context.Context, client *commo
 	model.VIP = types.StringValue(health.CurrentVIP)
 	model.ProxyNetworks = common.StringsToTlist(data.ProxyNetworks)
 	model.Syslog = flattenEnhancedLBSyslog(data)
-	model.BindPort = flattenEnhancedLBBindPorts(data)
+	model.BindPort = flattenEnhancedLBBindPorts(data, model.BindPort)
 	model.HealthCheck = flattenEnhancedLBHealthCheck(data)
 	model.SorryServer = flattenEnhancedLBSorryServer(data)
-	model.Server = flattenEnhancedLBServers(data)
-	model.Rule = flattenEnhancedLBRules(data)
+	model.Server = flattenEnhancedLBServers(data, model.Server)
+	model.Rule = flattenEnhancedLBRules(data, model.Rule)
 	model.LetsEncrypt = flattenEnhancedLBACMESetting(data)
 	model.Certificate = flattenEnhancedLBCerts(certs, model.Certificate)
 	model.MonitoringSuite = common.FlattenMonitoringSuiteLog(data.MonitoringSuiteLog)
@@ -212,10 +212,18 @@ func flattenEnhancedLBSyslog(elb *iaas.ProxyLB) *enhancedLBSyslogModel {
 	return nil
 }
 
-func flattenEnhancedLBBindPorts(elb *iaas.ProxyLB) []enhancedLBBindPortModel {
+func flattenEnhancedLBBindPorts(elb *iaas.ProxyLB, previous []enhancedLBBindPortModel) []enhancedLBBindPortModel {
 	var bindPorts []enhancedLBBindPortModel
 	for _, bindPort := range elb.BindPorts {
 		var headers []enhancedLBResponseHeaderModel
+		for _, prev := range previous {
+			if prev.Port.ValueInt32() == int32(bindPort.Port) &&
+				prev.ProxyMode.ValueString() == string(bindPort.ProxyMode) &&
+				len(prev.ResponseHeader) == 0 {
+				headers = prev.ResponseHeader
+				break
+			}
+		}
 		for _, header := range bindPort.AddResponseHeader {
 			headers = append(headers, enhancedLBResponseHeaderModel{
 				Header: types.StringValue(header.Header),
@@ -257,7 +265,10 @@ func flattenEnhancedLBSorryServer(elb *iaas.ProxyLB) *enhancedLBSorryServerModel
 	return nil
 }
 
-func flattenEnhancedLBServers(elb *iaas.ProxyLB) []enhancedLBServerModel {
+func flattenEnhancedLBServers(elb *iaas.ProxyLB, previous []enhancedLBServerModel) []enhancedLBServerModel {
+	if len(elb.Servers) == 0 && len(previous) == 0 {
+		return previous
+	}
 	var results []enhancedLBServerModel
 	for _, server := range elb.Servers {
 		results = append(results, enhancedLBServerModel{
@@ -271,7 +282,10 @@ func flattenEnhancedLBServers(elb *iaas.ProxyLB) []enhancedLBServerModel {
 	return results
 }
 
-func flattenEnhancedLBRules(elb *iaas.ProxyLB) []enhancedLBRuleModel {
+func flattenEnhancedLBRules(elb *iaas.ProxyLB, previous []enhancedLBRuleModel) []enhancedLBRuleModel {
+	if len(elb.Rules) == 0 && len(previous) == 0 {
+		return previous
+	}
 	var results []enhancedLBRuleModel
 	for _, rule := range elb.Rules {
 		results = append(results, enhancedLBRuleModel{
@@ -312,6 +326,9 @@ func flattenEnhancedLBCerts(certs *iaas.ProxyLBCertificates, modelObj types.Obje
 	}
 
 	elbCert := enhancedLBCertificateModel{}
+	if model != nil && len(model.AdditionalCertificate) == 0 {
+		elbCert.AdditionalCertificate = model.AdditionalCertificate
+	}
 	if certs.PrimaryCert != nil {
 		elbCert.ServerCert = types.StringValue(certs.PrimaryCert.ServerCertificate)
 		elbCert.IntermediateCert = types.StringValue(certs.PrimaryCert.IntermediateCertificate)
