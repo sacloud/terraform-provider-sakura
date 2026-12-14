@@ -33,6 +33,8 @@ import (
 	smapi "github.com/sacloud/sacloud-sdk-go/api/secretmanager/apis/v1"
 	seccon "github.com/sacloud/sacloud-sdk-go/api/security-control"
 	secconapi "github.com/sacloud/sacloud-sdk-go/api/security-control/apis/v1"
+	simple_ai "github.com/sacloud/sacloud-sdk-go/api/simple-ai"
+	simple_ai_api "github.com/sacloud/sacloud-sdk-go/api/simple-ai/apis/v1"
 	simple_notification "github.com/sacloud/sacloud-sdk-go/api/simple-notification"
 	simple_notification_api "github.com/sacloud/sacloud-sdk-go/api/simple-notification/apis/v1"
 	"github.com/sacloud/sacloud-sdk-go/api/simplemq"
@@ -84,6 +86,7 @@ type APIClient struct {
 	SimpleNotificationClient         *simple_notification_api.Client
 	MonitoringSuiteClient            *monitoringsuiteapi.Client
 	WebaccelClient                   *webaccel.Client
+	SimpleAiClient                   *simple_ai_api.Client
 }
 
 func (c *APIClient) CheckReferencedOption() query.CheckReferencedOption {
@@ -174,6 +177,10 @@ func NewClient(theClient *saclient.Client) (*APIClient, error) {
 	if err != nil {
 		return nil, err
 	}
+	simpleAiClient, err := simple_ai.NewClient(theClient)
+	if err != nil {
+		return nil, err
+	}
 
 	return &APIClient{
 		APICaller:                        caller,
@@ -200,6 +207,7 @@ func NewClient(theClient *saclient.Client) (*APIClient, error) {
 		WorkflowsClient:                  workflowsClient,
 		SimpleNotificationClient:         simpleNotificationClient,
 		MonitoringSuiteClient:            monitoringSuiteClient,
+		SimpleAiClient:                   simpleAiClient,
 		WebaccelClient:                   &webaccel.Client{Saclient: theClient},
 	}, nil
 }

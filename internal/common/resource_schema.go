@@ -32,6 +32,16 @@ func SchemaResourceId(name string) schema.Attribute {
 	}
 }
 
+func SchemaResourceUUID(name string) schema.Attribute {
+	return schema.StringAttribute{
+		Computed:    true,
+		Description: desc.Sprintf("The UUID based ID of the %s.", name),
+		PlanModifiers: []planmodifier.String{
+			stringplanmodifier.UseStateForUnknown(),
+		},
+	}
+}
+
 func SchemaResourceSRN(name string) schema.Attribute {
 	return schema.StringAttribute{
 		CustomType:  sctypes.SRNType,

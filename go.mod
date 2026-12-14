@@ -20,7 +20,7 @@ require (
 	github.com/minio/minio-go/v7 v7.4.1
 	github.com/mitchellh/go-homedir v1.1.0
 	github.com/sacloud/autoscaler v0.20.1
-	github.com/sacloud/sacloud-sdk-go v0.9.0
+	github.com/sacloud/sacloud-sdk-go v0.9.2-0.20261214021353-cc0ea7091023
 	github.com/stretchr/testify v1.12.1
 )
 
@@ -49,7 +49,7 @@ require (
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
 	github.com/gofrs/flock v0.13.2 // indirect
-	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/golang/protobuf v1.5.4 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.30.0 // indirect
 	github.com/hashicorp/errwrap v1.1.0 // indirect
