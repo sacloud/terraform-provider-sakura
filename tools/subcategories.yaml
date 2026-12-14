@@ -140,5 +140,7 @@ Misc:
   - auto_scale
   - icon
   - script
+  - simple_ai_plan
+  - simple_ai_workspace
   - ssh_key
   - zone

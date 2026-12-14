@@ -5,10 +5,12 @@ package common
 
 import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	iaastypes "github.com/sacloud/sacloud-sdk-go/api/iaas/types"
 	"github.com/sacloud/terraform-provider-sakura/internal/desc"
 	sctypes "github.com/sacloud/terraform-provider-sakura/internal/types"
+	sacloudvalidator "github.com/sacloud/terraform-provider-sakura/internal/validator"
 )
 
 func SchemaDataSourceId(name string) schema.Attribute {
@@ -16,6 +18,17 @@ func SchemaDataSourceId(name string) schema.Attribute {
 		Optional:    true,
 		Computed:    true,
 		Description: desc.Sprintf("The ID of the %s.", name),
+	}
+}
+
+func SchemaDataSourceUUID(name string) schema.Attribute {
+	return schema.StringAttribute{
+		Optional:    true,
+		Computed:    true,
+		Description: desc.Sprintf("The UUID based ID of the %s.", name),
+		Validators: []validator.String{
+			sacloudvalidator.UUIDValidator,
+		},
 	}
 }
 
