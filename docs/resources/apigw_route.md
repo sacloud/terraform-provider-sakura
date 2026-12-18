@@ -25,10 +25,10 @@ resource "sakura_apigw_route" "foobar" {
   name       = "foobar"
   tags       = ["tag1"]
   service_id = data.sakura_apigw_service.foobar.id
-  protocols  = "http,https"
+  protocols  = "https"
   methods    = ["GET", "POST", "PUT", "HEAD"]
   ip_restriction = {
-    protocols = "http,https"
+    protocols = "https"
     restricted_by = "allowIps"
     ips = ["192.168.0.1"]
   }
@@ -139,7 +139,7 @@ Read-Only:
 Required:
 
 - `ips` (Set of String) The IPv4 addresses to be restricted
-- `protocols` (String) The protocols to restrict. This must be one of [`http,https`/`http`/`https`]
+- `protocols` (String) The protocols to restrict. This must be one of [`https`]
 - `restricted_by` (String) The category to restrict by. This must be one of [`allowIps`/`denyIps`]
 
 

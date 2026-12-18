@@ -21,7 +21,7 @@ func TestAccSakuraResourceAPIGWCert_basic(t *testing.T) {
 
 	resourceName := "sakura_apigw_cert.foobar"
 	rand := test.RandomName()
-	var cert v1.Certificate
+	var cert v1.GetCertificatesCertificatesItem
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
 		ProtoV6ProviderFactories: test.AccProtoV6ProviderFactories,
@@ -76,7 +76,7 @@ func testCheckSakuraAPIGWCertDestroy(s *terraform.State) error {
 	return nil
 }
 
-func testCheckSakuraAPIGWCertExists(n string, cert *v1.Certificate) resource.TestCheckFunc {
+func testCheckSakuraAPIGWCertExists(n string, cert *v1.GetCertificatesCertificatesItem) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
 
@@ -103,14 +103,14 @@ func testCheckSakuraAPIGWCertExists(n string, cert *v1.Certificate) resource.Tes
 	}
 }
 
-func getAPIGWCertByID(client *v1.Client, id string) (*v1.Certificate, error) {
+func getAPIGWCertByID(client *v1.Client, id string) (*v1.GetCertificatesCertificatesItem, error) {
 	certOp := apigw.NewCertificateOp(client)
 	certs, err := certOp.List(context.Background())
 	if err != nil {
 		return nil, err
 	}
 
-	var cert *v1.Certificate
+	var cert *v1.GetCertificatesCertificatesItem
 	for _, c := range certs {
 		if id != "" && c.ID.Value.String() == id {
 			cert = &c

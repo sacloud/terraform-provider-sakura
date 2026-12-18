@@ -15,7 +15,7 @@ type apigwCertBaseModel struct {
 	UpdatedAt types.String `tfsdk:"updated_at"`
 }
 
-func (m *apigwCertBaseModel) updateState(cert *v1.Certificate) {
+func (m *apigwCertBaseModel) updateState(cert *v1.GetCertificatesCertificatesItem) {
 	m.ID = types.StringValue(cert.ID.Value.String())
 	m.Name = types.StringValue(string(cert.Name.Value))
 	m.CreatedAt = types.StringValue(cert.CreatedAt.Value.String())

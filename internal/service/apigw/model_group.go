@@ -19,7 +19,7 @@ type apigwGroupBaseModel struct {
 
 func (m *apigwGroupBaseModel) updateState(group *v1.Group) {
 	m.ID = types.StringValue(group.ID.Value.String())
-	m.Name = types.StringValue(string(group.Name.Value))
+	m.Name = types.StringValue(string(group.Name))
 	m.Tags = common.StringsToTset(group.Tags)
 	m.CreatedAt = types.StringValue(group.CreatedAt.Value.String())
 	m.UpdatedAt = types.StringValue(group.UpdatedAt.Value.String())
