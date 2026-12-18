@@ -50,28 +50,47 @@ func TestAccSakuraNetworkingSuiteSEGServiceRoute_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "rule.backend.service_access_profile_srn", profileSRN),
 				),
 			},
+		},
+	})
+}
+
+func TestAccImportSakuraNetworkingSuiteSEGServiceRoute_basic(t *testing.T) {
+	test.SkipIfEnvIsNotSet(t, "SAKURA_NETWORKING_SUITE_SEG_SERVICE_ACCESS_PROFILE_SRN")
+
+	const resourceName = "sakura_networking_suite_seg_service_route.foobar"
+	name := test.RandomName()
+	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
+	t.Setenv("SAKURA_ZONE", zone)
+	profileSRN := os.Getenv("SAKURA_NETWORKING_SUITE_SEG_SERVICE_ACCESS_PROFILE_SRN")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { test.AccPreCheck(t) },
+		ProtoV6ProviderFactories: test.AccProtoV6ProviderFactories,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testCheckSakuraNetworkingSuiteSEGServiceRouteDestroy,
+			testCheckSakuraNetworkingSuiteSEGGatewayDestroy,
+			testCheckSakuraNetworkingSuiteSubnetGroupDestroy,
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: test.BuildConfigWithArgs(testAccSakuraNetworkingSuiteSEGServiceRoute_basic, name, region, zone, profileSRN),
+			},
 			{
 				ResourceName:                         resourceName,
 				ImportState:                          true,
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "srn",
-				ImportStateIdFunc:                    testSEGServiceRouteImportID(resourceName),
+				ImportStateIdFunc:                    testSEGImportID(resourceName, false),
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "srn",
+				ImportStateIdFunc:                    testSEGImportID(resourceName, true),
 			},
 		},
 	})
-}
-
-func testSEGServiceRouteImportID(name string) resource.ImportStateIdFunc {
-	return func(s *terraform.State) (string, error) {
-		rs, ok := s.RootModule().Resources[name]
-		if !ok {
-			return "", fmt.Errorf("resource not found: %s", name)
-		}
-		if rs.Primary.Attributes["srn"] == "" {
-			return "", fmt.Errorf("service route SRN is not set")
-		}
-		return rs.Primary.Attributes["srn"], nil
-	}
 }
 
 func testCheckSakuraNetworkingSuiteSEGServiceRouteExists(name string, route *v1.ReadServiceRoute) resource.TestCheckFunc {
@@ -146,7 +165,7 @@ resource "sakura_networking_suite_seg_gateway" "foobar" {
   region             = "{{ .arg1 }}"
   zone               = "{{ .arg2 }}"
   subnet_group_srn   = sakura_networking_suite_subnet_group.foobar.srn
-  gateway_class_name = "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"
+  gateway_class = "private_access_p2p"
 }
 
 resource "sakura_networking_suite_seg_service_route" "foobar" {

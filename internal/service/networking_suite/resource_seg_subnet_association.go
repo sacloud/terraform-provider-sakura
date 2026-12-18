@@ -9,7 +9,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -80,12 +79,12 @@ func (r *segSubnetAssociationResource) Schema(ctx context.Context, _ resource.Sc
 				Create: true, Delete: true,
 			}),
 		},
-		MarkdownDescription: "Manages a Networking Suite Service Endpoint Gateway subnet association.",
+		MarkdownDescription: "Manages a Networking Suite Service Endpoint Gateway subnet association. Import using `zone/srn` or `srn` (using the provider's default zone).",
 	}
 }
 
 func (r *segSubnetAssociationResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resource.ImportStatePassthroughID(ctx, path.Root("srn"), req, resp)
+	importZonalSRN(ctx, req, resp, r.client)
 }
 
 func (r *segSubnetAssociationResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

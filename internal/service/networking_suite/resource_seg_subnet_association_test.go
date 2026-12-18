@@ -50,22 +50,45 @@ func TestAccSakuraNetworkingSuiteSEGSubnetAssociation_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "active_service_route_srns.#", "0"),
 				),
 			},
+		},
+	})
+}
+
+func TestAccImportSakuraNetworkingSuiteSEGSubnetAssociation_basic(t *testing.T) {
+	const resourceName = "sakura_networking_suite_seg_subnet_association.foobar"
+	name := test.RandomName()
+	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
+	t.Setenv("SAKURA_ZONE", zone)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { test.AccPreCheck(t) },
+		ProtoV6ProviderFactories: test.AccProtoV6ProviderFactories,
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testCheckSakuraNetworkingSuiteSEGSubnetAssociationDestroy,
+			testCheckSakuraNetworkingSuiteSEGGatewayDestroy,
+			testCheckSakuraNetworkingSuiteAddressDestroy,
+			testCheckSakuraNetworkingSuiteSubnetDestroy,
+			testCheckSakuraNetworkingSuiteSubnetGroupDestroy,
+		),
+		Steps: []resource.TestStep{
+			{
+				Config: test.BuildConfigWithArgs(testAccSakuraNetworkingSuiteSEGSubnetAssociation_basic, name, region, zone),
+			},
 			{
 				ResourceName:                         resourceName,
 				ImportState:                          true,
 				ImportStateVerify:                    true,
 				ImportStateVerifyIgnore:              []string{"status"}, // Status can change between creation and import.
 				ImportStateVerifyIdentifierAttribute: "srn",
-				ImportStateIdFunc: func(s *terraform.State) (string, error) {
-					rs, ok := s.RootModule().Resources[resourceName]
-					if !ok {
-						return "", fmt.Errorf("resource not found: %s", resourceName)
-					}
-					if rs.Primary.Attributes["srn"] == "" {
-						return "", fmt.Errorf("subnet association SRN is not set")
-					}
-					return rs.Primary.Attributes["srn"], nil
-				},
+				ImportStateIdFunc:                    testSEGImportID(resourceName, false),
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIgnore:              []string{"status"},
+				ImportStateVerifyIdentifierAttribute: "srn",
+				ImportStateIdFunc:                    testSEGImportID(resourceName, true),
 			},
 		},
 	})
@@ -150,7 +173,7 @@ resource "sakura_networking_suite_seg_gateway" "foobar" {
   region             = "{{ .arg1 }}"
   zone               = "{{ .arg2 }}"
   subnet_group_srn   = sakura_networking_suite_subnet_group.foobar.srn
-  gateway_class_name = "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"
+  gateway_class = "private_access_p2p"
 }
 
 resource "sakura_networking_suite_address" "foobar" {

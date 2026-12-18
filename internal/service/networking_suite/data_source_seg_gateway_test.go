@@ -29,7 +29,7 @@ func TestAccSakuraDataSourceNetworkingSuiteSEGGateway_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_srn", "description", "sakura_networking_suite_seg_gateway.test", "description"),
 					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_srn", "region", "sakura_networking_suite_seg_gateway.test", "region"),
 					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_srn", "subnet_group_srn", "sakura_networking_suite_seg_gateway.test", "subnet_group_srn"),
-					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_srn", "gateway_class_name", "sakura_networking_suite_seg_gateway.test", "gateway_class_name"),
+					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_srn", "gateway_class", "sakura_networking_suite_seg_gateway.test", "gateway_class"),
 					resource.TestCheckResourceAttrSet("data.sakura_networking_suite_seg_gateway.by_srn", "status"),
 					resource.TestCheckResourceAttr("data.sakura_networking_suite_seg_gateway.by_srn", "zone", zone),
 					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_name", "srn", "sakura_networking_suite_seg_gateway.test", "srn"),
@@ -37,7 +37,7 @@ func TestAccSakuraDataSourceNetworkingSuiteSEGGateway_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_name", "description", "sakura_networking_suite_seg_gateway.test", "description"),
 					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_name", "region", "sakura_networking_suite_seg_gateway.test", "region"),
 					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_name", "subnet_group_srn", "sakura_networking_suite_seg_gateway.test", "subnet_group_srn"),
-					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_name", "gateway_class_name", "sakura_networking_suite_seg_gateway.test", "gateway_class_name"),
+					resource.TestCheckResourceAttrPair("data.sakura_networking_suite_seg_gateway.by_name", "gateway_class", "sakura_networking_suite_seg_gateway.test", "gateway_class"),
 					resource.TestCheckResourceAttrSet("data.sakura_networking_suite_seg_gateway.by_name", "status"),
 					resource.TestCheckResourceAttr("data.sakura_networking_suite_seg_gateway.by_name", "zone", zone),
 				),
@@ -60,7 +60,7 @@ resource "sakura_networking_suite_seg_gateway" "test" {
   region             = "{{ .arg1 }}"
   zone               = "{{ .arg2 }}"
   subnet_group_srn   = sakura_networking_suite_subnet_group.test.srn
-  gateway_class_name = "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"
+  gateway_class = "private_access_p2p"
 }
 
 data "sakura_networking_suite_seg_gateway" "by_srn" {

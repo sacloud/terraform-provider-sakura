@@ -44,7 +44,7 @@ type segGatewayDataSourceModel struct {
 	Description    types.String `tfsdk:"description"`
 	Region         types.String `tfsdk:"region"`
 	SubnetGroupSRN sctypes.SRN  `tfsdk:"subnet_group_srn"`
-	GatewayClass   types.String `tfsdk:"gateway_class_name"`
+	GatewayClass   types.String `tfsdk:"gateway_class"`
 	Status         types.String `tfsdk:"status"`
 	Zone           types.String `tfsdk:"zone"`
 }
@@ -61,9 +61,9 @@ func (d *segGatewayDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Computed:    true,
 				Description: "The region code in which the gateway is created.",
 			},
-			"gateway_class_name": schema.StringAttribute{
+			"gateway_class": schema.StringAttribute{
 				Computed:    true,
-				Description: "The gateway class.",
+				Description: "The gateway class, such as private_access_p2p.",
 			},
 			"status": schema.StringAttribute{
 				Computed:    true,
@@ -115,6 +115,11 @@ func (d *segGatewayDataSource) Read(ctx context.Context, req datasource.ReadRequ
 		}
 	}
 
+	gatewayClass, err := flattenSEGGatewayClass(gateway.GatewayClassName)
+	if err != nil {
+		resp.Diagnostics.AddError("Read: Gateway Class Error", err.Error())
+		return
+	}
 	data.SRN = sctypes.SRNValue(gateway.Srn)
 	data.Name = types.StringValue(gateway.Name)
 	if description, ok := gateway.Description.Get(); ok {
@@ -124,7 +129,7 @@ func (d *segGatewayDataSource) Read(ctx context.Context, req datasource.ReadRequ
 	}
 	data.Region = types.StringValue(gateway.Region.Code)
 	data.SubnetGroupSRN = sctypes.SRNValue(gateway.SubnetGroup.Srn)
-	data.GatewayClass = types.StringValue(string(gateway.GatewayClassName))
+	data.GatewayClass = types.StringValue(gatewayClass)
 	data.Status = types.StringValue(string(gateway.Status))
 	data.Zone = types.StringValue(zone)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

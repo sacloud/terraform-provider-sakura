@@ -11,7 +11,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -58,11 +57,13 @@ type segGatewayResourceModel struct {
 	Description    types.String   `tfsdk:"description"`
 	Region         types.String   `tfsdk:"region"`
 	SubnetGroupSRN sctypes.SRN    `tfsdk:"subnet_group_srn"`
-	GatewayClass   types.String   `tfsdk:"gateway_class_name"`
+	GatewayClass   types.String   `tfsdk:"gateway_class"`
 	Status         types.String   `tfsdk:"status"`
 	Zone           types.String   `tfsdk:"zone"`
 	Timeouts       timeouts.Value `tfsdk:"timeouts"`
 }
+
+const segGatewayClassPrivateAccessP2P = "private_access_p2p"
 
 func (r *segGatewayResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
@@ -82,14 +83,11 @@ func (r *segGatewayResource) Schema(ctx context.Context, _ resource.SchemaReques
 				},
 			},
 			"subnet_group_srn": common.SchemaResourceSRNAttr("The SRN of the subnet group for this gateway.", true),
-			"gateway_class_name": schema.StringAttribute{
+			"gateway_class": schema.StringAttribute{
 				Required:    true,
-				Description: "Gateway class. Valid values are GATEWAY_CLASS_SEG_PUBLIC_ACCESS_P2MP and GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P.",
+				Description: "Gateway class. The supported value is private_access_p2p.",
 				Validators: []validator.String{
-					stringvalidator.OneOf(
-						string(v1.GatewayClassGATEWAYCLASSSEGPUBLICACCESSP2MP),
-						string(v1.GatewayClassGATEWAYCLASSSEGPRIVATEACCESSP2P),
-					),
+					stringvalidator.OneOf(segGatewayClassPrivateAccessP2P),
 				},
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
@@ -103,18 +101,24 @@ func (r *segGatewayResource) Schema(ctx context.Context, _ resource.SchemaReques
 				Create: true, Update: true, Delete: true,
 			}),
 		},
-		MarkdownDescription: "Manages a Networking Suite SEG Gateway.",
+		MarkdownDescription: "Manages a Networking Suite SEG Gateway. Import using `zone/srn` or `srn` (using the provider's default zone).",
 	}
 }
 
 func (r *segGatewayResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resource.ImportStatePassthroughID(ctx, path.Root("srn"), req, resp)
+	importZonalSRN(ctx, req, resp, r.client)
 }
 
 func (r *segGatewayResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var plan segGatewayResourceModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	gatewayClass, err := expandSEGGatewayClass(plan.GatewayClass.ValueString())
+	if err != nil {
+		resp.Diagnostics.AddError("Create: Attribute Error", err.Error())
 		return
 	}
 
@@ -138,14 +142,17 @@ func (r *segGatewayResource) Create(ctx context.Context, req resource.CreateRequ
 		Description:      expandSEGDescription(plan.Description),
 		Region:           v1.RegionRef{Code: plan.Region.ValueString()},
 		SubnetGroup:      v1.SakuraResourceNameRef{Srn: plan.SubnetGroupSRN.ValueString()},
-		GatewayClassName: v1.GatewayClass(plan.GatewayClass.ValueString()),
+		GatewayClassName: gatewayClass,
 	})
 	if err != nil {
 		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to create networking suite SEG gateway: %s", err))
 		return
 	}
 
-	plan.updateState(created, zone)
+	if err := plan.updateState(created, zone); err != nil {
+		resp.Diagnostics.AddError("Create: Attribute Error", err.Error())
+		return
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -178,7 +185,10 @@ func (r *segGatewayResource) Read(ctx context.Context, req resource.ReadRequest,
 		return
 	}
 
-	state.updateState(found, zone)
+	if err := state.updateState(found, zone); err != nil {
+		resp.Diagnostics.AddError("Read: Attribute Error", err.Error())
+		return
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
 
@@ -213,7 +223,10 @@ func (r *segGatewayResource) Update(ctx context.Context, req resource.UpdateRequ
 		return
 	}
 
-	plan.updateState(updated, zone)
+	if err := plan.updateState(updated, zone); err != nil {
+		resp.Diagnostics.AddError("Update: Attribute Error", err.Error())
+		return
+	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
@@ -265,7 +278,11 @@ func deleteSEGGateway(ctx context.Context, deleteGateway func(context.Context) e
 	}
 }
 
-func (m *segGatewayResourceModel) updateState(gateway *v1.ReadGateway, zone string) {
+func (m *segGatewayResourceModel) updateState(gateway *v1.ReadGateway, zone string) error {
+	gatewayClass, err := flattenSEGGatewayClass(gateway.GatewayClassName)
+	if err != nil {
+		return err
+	}
 	m.SRN = sctypes.SRNValue(gateway.Srn)
 	m.Name = types.StringValue(gateway.Name)
 	if description, ok := gateway.Description.Get(); ok {
@@ -275,9 +292,28 @@ func (m *segGatewayResourceModel) updateState(gateway *v1.ReadGateway, zone stri
 	}
 	m.Region = types.StringValue(gateway.Region.Code)
 	m.SubnetGroupSRN = sctypes.SRNValue(gateway.SubnetGroup.Srn)
-	m.GatewayClass = types.StringValue(string(gateway.GatewayClassName))
+	m.GatewayClass = types.StringValue(gatewayClass)
 	m.Status = types.StringValue(string(gateway.Status))
 	m.Zone = types.StringValue(zone)
+	return nil
+}
+
+func expandSEGGatewayClass(class string) (v1.GatewayClass, error) {
+	switch class {
+	case segGatewayClassPrivateAccessP2P:
+		return v1.GatewayClassGATEWAYCLASSSEGPRIVATEACCESSP2P, nil
+	default:
+		return "", fmt.Errorf("unsupported gateway class: %q", class)
+	}
+}
+
+func flattenSEGGatewayClass(class v1.GatewayClass) (string, error) {
+	switch class {
+	case v1.GatewayClassGATEWAYCLASSSEGPRIVATEACCESSP2P:
+		return segGatewayClassPrivateAccessP2P, nil
+	default:
+		return "", fmt.Errorf("unsupported gateway class returned by API: %q", class)
+	}
 }
 
 func expandSEGDescription(description types.String) v1.OptString {

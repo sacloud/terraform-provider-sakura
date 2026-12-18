@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
-	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -102,12 +101,12 @@ func (r *segServiceRouteResource) Schema(ctx context.Context, _ resource.SchemaR
 				Create: true, Update: true, Delete: true,
 			}),
 		},
-		MarkdownDescription: "Manages a Networking Suite Service Endpoint Gateway service route. Services requiring hostname template parameters are not supported.",
+		MarkdownDescription: "Manages a Networking Suite Service Endpoint Gateway service route. Services requiring hostname template parameters are not supported. Import using `zone/srn` or `srn` (using the provider's default zone).",
 	}
 }
 
 func (r *segServiceRouteResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	resource.ImportStatePassthroughID(ctx, path.Root("srn"), req, resp)
+	importZonalSRN(ctx, req, resp, r.client)
 }
 
 func (r *segServiceRouteResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

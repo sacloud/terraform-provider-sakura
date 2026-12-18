@@ -61,7 +61,7 @@ resource "sakura_networking_suite_seg_gateway" "test" {
   region             = "{{ .arg1 }}"
   zone               = "{{ .arg2 }}"
   subnet_group_srn   = sakura_networking_suite_subnet_group.test.srn
-  gateway_class_name = "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"
+  gateway_class = "private_access_p2p"
 }
 
 resource "sakura_networking_suite_seg_service_route" "test" {

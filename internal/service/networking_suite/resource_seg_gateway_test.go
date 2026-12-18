@@ -44,7 +44,7 @@ func TestAccSakuraNetworkingSuiteSEGGateway_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "region", region),
 					resource.TestCheckResourceAttr(resourceName, "zone", zone),
 					resource.TestCheckResourceAttrPair(resourceName, "subnet_group_srn", "sakura_networking_suite_subnet_group.foobar", "srn"),
-					resource.TestCheckResourceAttr(resourceName, "gateway_class_name", "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"),
+					resource.TestCheckResourceAttr(resourceName, "gateway_class", "private_access_p2p"),
 					resource.TestCheckResourceAttrSet(resourceName, "status"),
 					func(_ *terraform.State) error {
 						createdSRN = gateway.Srn
@@ -61,7 +61,7 @@ func TestAccSakuraNetworkingSuiteSEGGateway_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "region", region),
 					resource.TestCheckResourceAttr(resourceName, "zone", zone),
 					resource.TestCheckResourceAttrPair(resourceName, "subnet_group_srn", "sakura_networking_suite_subnet_group.foobar", "srn"),
-					resource.TestCheckResourceAttr(resourceName, "gateway_class_name", "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"),
+					resource.TestCheckResourceAttr(resourceName, "gateway_class", "private_access_p2p"),
 					resource.TestCheckResourceAttrSet(resourceName, "status"),
 					func(_ *terraform.State) error {
 						if gateway.Srn != createdSRN {
@@ -97,19 +97,38 @@ func TestAccImportSakuraNetworkingSuiteSEGGateway_basic(t *testing.T) {
 				ImportState:                          true,
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "srn",
-				ImportStateIdFunc: func(s *terraform.State) (string, error) {
-					rs, ok := s.RootModule().Resources[resourceName]
-					if !ok {
-						return "", fmt.Errorf("resource not found: %s", resourceName)
-					}
-					if rs.Primary.Attributes["srn"] == "" {
-						return "", fmt.Errorf("gateway SRN is not set")
-					}
-					return rs.Primary.Attributes["srn"], nil
-				},
+				ImportStateIdFunc:                    testSEGImportID(resourceName, false),
+			},
+			{
+				ResourceName:                         resourceName,
+				ImportState:                          true,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "srn",
+				ImportStateIdFunc:                    testSEGImportID(resourceName, true),
 			},
 		},
 	})
+}
+
+func testSEGImportID(name string, withZone bool) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		rs, ok := s.RootModule().Resources[name]
+		if !ok {
+			return "", fmt.Errorf("resource not found: %s", name)
+		}
+		id := rs.Primary.Attributes["srn"]
+		if id == "" {
+			return "", fmt.Errorf("SRN is not set for %s", name)
+		}
+		if withZone {
+			zone := rs.Primary.Attributes["zone"]
+			if zone == "" {
+				return "", fmt.Errorf("zone is not set for %s", name)
+			}
+			return zone + "/" + id, nil
+		}
+		return id, nil
+	}
 }
 
 func testCheckSakuraNetworkingSuiteSEGGatewayExists(name string, gateway *v1.ReadGateway) resource.TestCheckFunc {
@@ -184,7 +203,7 @@ resource "sakura_networking_suite_seg_gateway" "foobar" {
   region             = "{{ .arg1 }}"
   zone               = "{{ .arg2 }}"
   subnet_group_srn   = sakura_networking_suite_subnet_group.foobar.srn
-  gateway_class_name = "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"
+  gateway_class = "private_access_p2p"
 }
 `
 
@@ -202,6 +221,6 @@ resource "sakura_networking_suite_seg_gateway" "foobar" {
   region             = "{{ .arg1 }}"
   zone               = "{{ .arg2 }}"
   subnet_group_srn   = sakura_networking_suite_subnet_group.foobar.srn
-  gateway_class_name = "GATEWAY_CLASS_SEG_PRIVATE_ACCESS_P2P"
+  gateway_class = "private_access_p2p"
 }
 `

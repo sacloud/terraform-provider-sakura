@@ -38,14 +38,14 @@ func (d *segServiceAccessProfileDataSource) Configure(_ context.Context, req dat
 }
 
 type segServiceAccessProfileDataSourceModel struct {
-	SRN              sctypes.SRN                                      `tfsdk:"srn"`
-	Name             types.String                                     `tfsdk:"name"`
-	Description      types.String                                     `tfsdk:"description"`
-	Region           types.String                                     `tfsdk:"region"`
-	AvailableZones   types.List                                       `tfsdk:"available_zones"`
-	GatewayClassName types.String                                     `tfsdk:"gateway_class_name"`
-	Listeners        []segServiceAccessProfileListenerDataSourceModel `tfsdk:"listeners"`
-	Zone             types.String                                     `tfsdk:"zone"`
+	SRN            sctypes.SRN                                      `tfsdk:"srn"`
+	Name           types.String                                     `tfsdk:"name"`
+	Description    types.String                                     `tfsdk:"description"`
+	Region         types.String                                     `tfsdk:"region"`
+	AvailableZones types.List                                       `tfsdk:"available_zones"`
+	GatewayClass   types.String                                     `tfsdk:"gateway_class"`
+	Listeners      []segServiceAccessProfileListenerDataSourceModel `tfsdk:"listeners"`
+	Zone           types.String                                     `tfsdk:"zone"`
 }
 
 type segServiceAccessProfileListenerDataSourceModel struct {
@@ -73,9 +73,9 @@ func (d *segServiceAccessProfileDataSource) Schema(_ context.Context, _ datasour
 				ElementType: types.StringType,
 				Description: "The zone codes where this service access profile is available.",
 			},
-			"gateway_class_name": schema.StringAttribute{
+			"gateway_class": schema.StringAttribute{
 				Computed:    true,
-				Description: "The gateway class supported by this service access profile.",
+				Description: "The gateway class supported by this service access profile, such as private_access_p2p.",
 			},
 			"listeners": schema.ListNestedAttribute{
 				Computed:    true,
@@ -141,6 +141,11 @@ func (d *segServiceAccessProfileDataSource) Read(ctx context.Context, req dataso
 		return
 	}
 
+	gatewayClass, err := flattenSEGGatewayClass(profile.GatewayClassName)
+	if err != nil {
+		resp.Diagnostics.AddError("Read: Gateway Class Error", err.Error())
+		return
+	}
 	data.SRN = sctypes.SRNValue(profile.Srn)
 	data.Name = types.StringValue(profile.Name)
 	if description, ok := profile.Description.Get(); ok {
@@ -149,7 +154,7 @@ func (d *segServiceAccessProfileDataSource) Read(ctx context.Context, req dataso
 		data.Description = types.StringNull()
 	}
 	data.Region = types.StringValue(profile.Region.Code)
-	data.GatewayClassName = types.StringValue(string(profile.GatewayClassName))
+	data.GatewayClass = types.StringValue(gatewayClass)
 	data.Zone = types.StringValue(zone)
 	data.AvailableZones = common.StringsToTlist(profile.AvailableZoneCodes)
 	data.Listeners = make([]segServiceAccessProfileListenerDataSourceModel, len(profile.Listeners))
