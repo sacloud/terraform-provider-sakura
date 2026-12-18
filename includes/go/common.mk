@@ -19,7 +19,6 @@ COPYRIGHT_YEAR          ?= 2023
 COPYRIGHT_FILES         ?= $$(find . -name "*.go" -print | grep -v "/vendor/")
 GO                      ?= go
 DEFAULT_GOALS           ?= fmt set-license go-licenses-check goimports lint test
-GOLANG_CI_LINT_VERSION  ?= v2.15.0
 TEXTLINT_ACTION_VERSION ?= v0.1.0
 
 .DEFAULT_GOAL = default
@@ -36,18 +35,12 @@ testacc:
 
 .PHONY: dev-tools
 dev-tools:
-	$(GO) install github.com/rinchsan/gosimports/cmd/gosimports@latest
-	$(GO) install golang.org/x/tools/cmd/stringer@latest
-	$(GO) install github.com/google/addlicense@latest
-	$(GO) install github.com/client9/misspell/cmd/misspell@latest
-	$(GO) install github.com/google/go-licenses/v2@v2.0.1
-	$(GO) install github.com/rhysd/actionlint/cmd/actionlint@latest
-	curl -sSfL https://golangci-lint.run/install.sh | sh -s -- -b $$(go env GOPATH)/bin $(GOLANG_CI_LINT_VERSION)
+	mise install --locked
 
 .PHONY: goimports
 goimports: fmt
 	@echo "running gosimports..."
-	@gosimports -l -w .
+	@mise exec -- gosimports -l -w .
 
 .PHONY: fmt
 fmt:
@@ -64,7 +57,7 @@ lint: lint-go lint-text lint-action
 .PHONY: lint-go
 lint-go:
 	@echo "running golanci-lint..."
-	@golangci-lint run --fix ./...
+	@mise exec -- golangci-lint run --fix ./...
 
 .PHONY: textlint lint-text
 textlint: lint-text
@@ -75,13 +68,13 @@ lint-text:
 .PHONY: lint-action
 lint-action:
 	@echo "running rhysd/actionlint..."
-	@actionlint
+	@mise exec -- actionlint
 
 .PHONY: set-license
 set-license:
-	@addlicense -l apache -c "$(AUTHOR)" -y "$(COPYRIGHT_YEAR)" -s=only $(COPYRIGHT_FILES)
+	@mise exec -- addlicense -l apache -c "$(AUTHOR)" -y "$(COPYRIGHT_YEAR)" -s=only $(COPYRIGHT_FILES)
 
 .PHONY: go-licenses-check
 go-licenses-check:
 	@echo "running go-licenses..."
-	@go-licenses check . --ignore github.com/segmentio/asm/,golang.org/x/sys/,golang.org/x/crypto/chacha20,github.com/klauspost/compress/s2,github.com/klauspost/crc32,github.com/klauspost/cpuid/v2,github.com/minio/crc64nvme
+	@mise exec -- go-licenses check . --ignore github.com/segmentio/asm/,golang.org/x/sys/,golang.org/x/crypto/chacha20,github.com/klauspost/compress/s2,github.com/klauspost/crc32,github.com/klauspost/cpuid/v2,github.com/minio/crc64nvme
