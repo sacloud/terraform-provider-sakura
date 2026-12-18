@@ -97,15 +97,19 @@ func (r *apigwCertDataSource) Read(ctx context.Context, req datasource.ReadReque
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func flattenCertsDataSource(model *apigwCertDataSourceModel, cert *v1.Certificate) {
+func flattenCertsDataSource(model *apigwCertDataSourceModel, cert *v1.GetCertificatesCertificatesItem) {
 	if cert.Rsa.IsSet() {
-		model.RSA = &apigwCertCertDataSourceModel{
-			ExpiredAt: types.StringValue(cert.Rsa.Value.ExpiredAt.Value.String()),
+		if details, ok := cert.Rsa.Value.GetCertificateDetails(); ok {
+			model.RSA = &apigwCertCertDataSourceModel{
+				ExpiredAt: types.StringValue(details.ExpiredAt.Value.String()),
+			}
 		}
 	}
 	if cert.Ecdsa.IsSet() {
-		model.ECDSA = &apigwCertCertDataSourceModel{
-			ExpiredAt: types.StringValue(cert.Ecdsa.Value.ExpiredAt.Value.String()),
+		if details, ok := cert.Ecdsa.Value.GetCertificateDetails(); ok {
+			model.ECDSA = &apigwCertCertDataSourceModel{
+				ExpiredAt: types.StringValue(details.ExpiredAt.Value.String()),
+			}
 		}
 	}
 }

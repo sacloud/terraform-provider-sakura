@@ -366,7 +366,7 @@ func flattenEnabledGroups(authz *v1.RouteAuthorizationDetailResponse) []apigwGro
 func filterAPIGWRouteByName(keys []v1.Route, name string) (*v1.Route, error) {
 	match := slices.Collect(func(yield func(v1.Route) bool) {
 		for _, v := range keys {
-			if name != string(v.Name.Value) {
+			if name != string(v.Name) {
 				continue
 			}
 			if !yield(v) {

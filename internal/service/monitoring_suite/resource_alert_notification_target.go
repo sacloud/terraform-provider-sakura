@@ -25,6 +25,7 @@ import (
 	v1 "github.com/sacloud/sacloud-sdk-go/api/monitoring-suite/apis/v1"
 	"github.com/sacloud/sacloud-sdk-go/common/saclient"
 	"github.com/sacloud/terraform-provider-sakura/internal/common"
+	sacloudvalidator "github.com/sacloud/terraform-provider-sakura/internal/validator"
 )
 
 type alertNotificationTargetResource struct {
@@ -77,6 +78,15 @@ func (r *alertNotificationTargetResource) Schema(ctx context.Context, _ resource
 			"url": schema.StringAttribute{
 				Optional:    true,
 				Description: "The URL of the Alert Notification Target.",
+				Validators: []validator.String{
+					sacloudvalidator.StringFuncValidator(func(value string) error {
+						_, err := url.Parse(value)
+						if err != nil {
+							return fmt.Errorf("invalid URL: %w", err)
+						}
+						return nil
+					}),
+				},
 			},
 			"config": schema.StringAttribute{
 				Computed:    true,
@@ -119,7 +129,7 @@ func (r *alertNotificationTargetResource) Create(ctx context.Context, req resour
 	created, err := op.Create(ctx, plan.AlertProjectID.ValueString(), monitoringsuite.NotificationTargetCreateParams{
 		Description: expandOptionalString(plan.Description),
 		ServiceType: expandAlertNotificationTargetServiceType(plan.ServiceType.ValueString()),
-		URL:         expandNotificationTargetURL(plan.URL.ValueString()),
+		URL:         expandOptionalString(plan.URL),
 	})
 	if err != nil {
 		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to create Alert Notification Target: %s", err))
@@ -212,15 +222,4 @@ func expandAlertNotificationTargetServiceType(st string) v1.NotificationTargetSe
 	default:
 		return ""
 	}
-}
-
-func expandNotificationTargetURL(u string) *url.URL {
-	if u == "" {
-		return nil
-	}
-	parsed, err := url.Parse(u)
-	if err != nil {
-		return nil
-	}
-	return parsed
 }

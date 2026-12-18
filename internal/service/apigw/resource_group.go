@@ -184,7 +184,7 @@ func getAPIGWGroup(ctx context.Context, client *v1.Client, id string, state *tfs
 
 func expandAPIGWGroupRequest(plan *apigwGroupResourceModel) *v1.Group {
 	return &v1.Group{
-		Name: v1.NewOptName(v1.Name(plan.Name.ValueString())),
+		Name: v1.Name(plan.Name.ValueString()),
 		Tags: common.TsetToStrings(plan.Tags),
 	}
 }

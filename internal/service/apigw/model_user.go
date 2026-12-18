@@ -71,7 +71,7 @@ func (m *apigwUserBaseModel) updateState(user *v1.UserDetail) {
 	for _, g := range user.Groups {
 		group := apigwGroupModel{
 			ID:   types.StringValue(g.ID.Value.String()),
-			Name: types.StringValue(string(g.Name.Value)),
+			Name: types.StringValue(string(g.Name)),
 		}
 		groups = append(groups, group)
 	}

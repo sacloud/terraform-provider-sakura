@@ -183,7 +183,7 @@ func (r *apigwCertResource) Delete(ctx context.Context, req resource.DeleteReque
 	}
 }
 
-func getAPIGWCert(ctx context.Context, client *v1.Client, id string, name string, state *tfsdk.State, diags *diag.Diagnostics) *v1.Certificate {
+func getAPIGWCert(ctx context.Context, client *v1.Client, id string, name string, state *tfsdk.State, diags *diag.Diagnostics) *v1.GetCertificatesCertificatesItem {
 	certOp := apigw.NewCertificateOp(client)
 	certs, err := certOp.List(ctx)
 	if err != nil {
@@ -191,7 +191,7 @@ func getAPIGWCert(ctx context.Context, client *v1.Client, id string, name string
 		return nil
 	}
 
-	var cert *v1.Certificate
+	var cert *v1.GetCertificatesCertificatesItem
 	for _, c := range certs {
 		if id != "" && c.ID.Value.String() == id {
 			cert = &c
@@ -217,37 +217,39 @@ func getAPIGWCert(ctx context.Context, client *v1.Client, id string, name string
 func expandAPIGWCertRequest(plan, config *apigwCertResourceModel) *v1.Certificate {
 	c := &v1.Certificate{
 		Name: v1.NewOptName(v1.Name(plan.Name.ValueString())),
-		Rsa: v1.NewOptCertificateDetails(v1.CertificateDetails{
+		Rsa: v1.NewOptCertificateRsa(v1.NewCertificateDetailsCertificateRsa(v1.CertificateDetails{
 			Cert: v1.NewOptString(config.RSA.CertWO.ValueString()),
 			Key:  v1.NewOptString(config.RSA.KeyWO.ValueString()),
-		}),
+		})),
 	}
 	if plan.ECDSA != nil {
-		c.Ecdsa = v1.NewOptCertificateDetails(v1.CertificateDetails{
+		c.Ecdsa = v1.NewOptCertificateEcdsa(v1.NewCertificateDetailsCertificateEcdsa(v1.CertificateDetails{
 			Cert: v1.NewOptString(config.ECDSA.CertWO.ValueString()),
 			Key:  v1.NewOptString(config.ECDSA.KeyWO.ValueString()),
-		})
+		}))
 	}
 	return c
 }
 
-func updateModel(model *apigwCertResourceModel, cert *v1.Certificate) {
+func updateModel(model *apigwCertResourceModel, cert *v1.GetCertificatesCertificatesItem) {
 	model.updateState(cert)
 	if cert.Rsa.IsSet() {
-		// import時にExpiredAtをセットするため
-		if model.RSA == nil {
-			model.RSA = &apigwCertCertResourceModel{}
+		if details, ok := cert.Rsa.Value.GetCertificateDetails(); ok {
+			// import時にExpiredAtをセットするため
+			if model.RSA == nil {
+				model.RSA = &apigwCertCertResourceModel{}
+			}
+			model.RSA.ExpiredAt = types.StringValue(details.ExpiredAt.Value.String())
 		}
-		model.RSA.ExpiredAt = types.StringValue(cert.Rsa.Value.ExpiredAt.Value.String())
 	}
 	if cert.Ecdsa.IsSet() {
 		// ECDSAはnilではなく{}が返ってくることがありIsSetでは厳密に判定できないため、ExpiredAtで判定
-		if !cert.Ecdsa.Value.ExpiredAt.Value.IsZero() {
+		if details, ok := cert.Ecdsa.Value.GetCertificateDetails(); ok && !details.ExpiredAt.Value.IsZero() {
 			// import時にExpiredAtをセットするため
 			if model.ECDSA == nil {
 				model.ECDSA = &apigwCertCertResourceModel{}
 			}
-			model.ECDSA.ExpiredAt = types.StringValue(cert.Ecdsa.Value.ExpiredAt.Value.String())
+			model.ECDSA.ExpiredAt = types.StringValue(details.ExpiredAt.Value.String())
 		}
 	}
 }

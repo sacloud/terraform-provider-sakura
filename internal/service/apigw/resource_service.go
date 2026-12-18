@@ -481,8 +481,8 @@ func expandObjectStorageConfig(plan, config *apigwServiceObjectStorageResourceMo
 		BucketName:       plan.Bucket.ValueString(),
 		Endpoint:         plan.Endpoint.ValueString(),
 		Region:           plan.Region.ValueString(),
-		AccessKeyID:      config.AccessKeyWO.ValueString(),
-		SecretAccessKey:  config.SecretAccessKeyWO.ValueString(),
+		AccessKeyID:      v1.NewOptString(config.AccessKeyWO.ValueString()),
+		SecretAccessKey:  v1.NewOptString(config.SecretAccessKeyWO.ValueString()),
 		UseDocumentIndex: plan.UseDocumentIndex.ValueBool(),
 	}
 	if utils.IsKnown(plan.Folder) {

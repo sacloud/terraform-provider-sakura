@@ -169,7 +169,7 @@ func (r *apigwRouteResource) Schema(ctx context.Context, req resource.SchemaRequ
 				Attributes: map[string]schema.Attribute{
 					"protocols": schema.StringAttribute{
 						Required:    true,
-						Description: desc.Sprintf("The protocols to restrict. This must be one of [%s]", common.MapTo(v1.IpRestrictionConfigProtocolsHTTP.AllValues(), common.ToString)),
+						Description: desc.Sprintf("The protocols to restrict. This must be one of [%s]", common.MapTo(v1.IpRestrictionConfigProtocolsHTTPS.AllValues(), common.ToString)),
 					},
 					"restricted_by": schema.StringAttribute{
 						Required:    true,

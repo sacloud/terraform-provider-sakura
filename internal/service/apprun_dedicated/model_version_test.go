@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/big"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -16,6 +17,15 @@ import (
 	v1 "github.com/sacloud/sacloud-sdk-go/api/apprun-dedicated/apis/v1"
 	"github.com/sacloud/sacloud-sdk-go/api/apprun-dedicated/apis/version"
 )
+
+func TestIntoRFC2822PreservesTimestampFormatting(t *testing.T) {
+	tm := time.Date(2026, 12, 17, 12, 34, 56, 0, time.FixedZone("other", 9*60*60))
+	got := intoRFC2822(tm).ValueString()
+	want := time.Unix(tm.Unix(), 0).Format(time.RFC822)
+	if got != want {
+		t.Fatalf("formatted timestamp = %q, want %q", got, want)
+	}
+}
 
 // Regression: reading a port whose health_check is not configured panicked because
 // the API returns ExposedPort.HealthCheck=nil and updateState dereferenced it.

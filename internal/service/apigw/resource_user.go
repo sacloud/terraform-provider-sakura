@@ -386,20 +386,20 @@ func updateUserExtra(ctx context.Context, client *v1.Client, userID uuid.UUID, p
 		if plan.Authentication.BasicAuth != nil {
 			auth.BasicAuth = v1.NewOptBasicAuth(v1.BasicAuth{
 				UserName: plan.Authentication.BasicAuth.Username.ValueString(),
-				Password: config.Authentication.BasicAuth.PasswordWO.ValueString(),
+				Password: v1.NewOptString(config.Authentication.BasicAuth.PasswordWO.ValueString()),
 			})
 		}
 		if plan.Authentication.JWT != nil {
 			auth.Jwt = v1.NewOptJwt(v1.Jwt{
 				Key:       plan.Authentication.JWT.Key.ValueString(),
-				Secret:    config.Authentication.JWT.SecretWO.ValueString(),
+				Secret:    v1.NewOptString(config.Authentication.JWT.SecretWO.ValueString()),
 				Algorithm: v1.JwtAlgorithm(plan.Authentication.JWT.Algorithm.ValueString()),
 			})
 		}
 		if plan.Authentication.HMACAuth != nil {
 			auth.HmacAuth = v1.NewOptHmacAuth(v1.HmacAuth{
 				UserName: plan.Authentication.HMACAuth.Username.ValueString(),
-				Secret:   config.Authentication.HMACAuth.SecretWO.ValueString(),
+				Secret:   v1.NewOptString(config.Authentication.HMACAuth.SecretWO.ValueString()),
 			})
 		}
 		err := ueOp.UpdateAuth(ctx, auth)
@@ -423,7 +423,7 @@ func removeGroups(ctx context.Context, client *v1.Client, userID uuid.UUID, cur 
 		for _, g := range pre {
 			found := false
 			for _, c := range cur {
-				if g.ID.Value.String() == c.ID.ValueString() || string(g.Name.Value) == c.Name.ValueString() {
+				if g.ID.Value.String() == c.ID.ValueString() || string(g.Name) == c.Name.ValueString() {
 					found = true
 					break
 				}
