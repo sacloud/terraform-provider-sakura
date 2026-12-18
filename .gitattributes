@@ -14,3 +14,4 @@ go.mod              linguist-generated
 /.github            export-ignore
 .gitattributes      export-ignore
 .gitignore          export-ignore
+mise.lock           linguist-generated

@@ -22,8 +22,11 @@ jobs:
           go-version-file: 'go.mod'
 
       - name: Setup tools
-        run: | 
-          make tools
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: '2026.12.11'
+          minimum_release_age: '7d'
+          install_args: '--locked'
 
       - name: make test
         run: |
