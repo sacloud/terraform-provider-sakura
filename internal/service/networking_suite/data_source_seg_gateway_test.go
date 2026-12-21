@@ -8,11 +8,16 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	networkingsuiteseg "github.com/sacloud/sacloud-sdk-go/api/networking-suite-seg"
 	"github.com/sacloud/terraform-provider-sakura/internal/test"
 )
 
 func TestAccSakuraDataSourceNetworkingSuiteSEGGateway_basic(t *testing.T) {
-	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
+	endpoint := os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG")
+	if endpoint == "" {
+		endpoint = networkingsuiteseg.DefaultAPIRootURL
+	}
+	region, zone := getRegionAndZone(t, endpoint)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
 		ProtoV6ProviderFactories: test.AccProtoV6ProviderFactories,

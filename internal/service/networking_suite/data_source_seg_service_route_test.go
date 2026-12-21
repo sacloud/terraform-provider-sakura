@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	networkingsuiteseg "github.com/sacloud/sacloud-sdk-go/api/networking-suite-seg"
 	"github.com/sacloud/terraform-provider-sakura/internal/test"
 )
 
@@ -15,7 +16,11 @@ func TestAccSakuraDataSourceNetworkingSuiteSEGServiceRoute_basic(t *testing.T) {
 	// The profile must support the gateway's P2P class and the selected region and zone.
 	test.SkipIfEnvIsNotSet(t, "SAKURA_NETWORKING_SUITE_SEG_SERVICE_ACCESS_PROFILE_SRN")
 
-	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
+	endpoint := os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG")
+	if endpoint == "" {
+		endpoint = networkingsuiteseg.DefaultAPIRootURL
+	}
+	region, zone := getRegionAndZone(t, endpoint)
 	profileSRN := os.Getenv("SAKURA_NETWORKING_SUITE_SEG_SERVICE_ACCESS_PROFILE_SRN")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
@@ -56,12 +61,12 @@ resource "sakura_networking_suite_subnet_group" "test" {
 }
 
 resource "sakura_networking_suite_seg_gateway" "test" {
-  name               = "{{ .arg0 }}"
-  description        = "test gateway"
-  region             = "{{ .arg1 }}"
-  zone               = "{{ .arg2 }}"
-  subnet_group_srn   = sakura_networking_suite_subnet_group.test.srn
-  gateway_class = "private_access_p2p"
+  name             = "{{ .arg0 }}"
+  description      = "test gateway"
+  region           = "{{ .arg1 }}"
+  zone             = "{{ .arg2 }}"
+  subnet_group_srn = sakura_networking_suite_subnet_group.test.srn
+  gateway_class    = "private_access_p2p"
 }
 
 resource "sakura_networking_suite_seg_service_route" "test" {

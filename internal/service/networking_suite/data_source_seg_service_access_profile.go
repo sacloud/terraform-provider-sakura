@@ -6,6 +6,7 @@ package networking_suite
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -56,12 +57,11 @@ type segServiceAccessProfileListenerDataSourceModel struct {
 
 func (d *segServiceAccessProfileDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Get a Networking Suite SEG service access profile by name. Name searches require exactly one matching profile.",
 		Attributes: map[string]schema.Attribute{
 			"srn": common.SchemaDataSourceSRNAttr("The SRN of the service access profile."),
 			"name": schema.StringAttribute{
 				Required:    true,
-				Description: "The name of the Networking Suite SEG service access profile.",
+				Description: "The name of the Networking Suite SEG service access profile. Partial match is supported.",
 			},
 			"description": common.SchemaDataSourceDescription("Networking Suite SEG Service Access Profile"),
 			"region": schema.StringAttribute{
@@ -103,6 +103,7 @@ func (d *segServiceAccessProfileDataSource) Schema(_ context.Context, _ datasour
 				Description: "The zone used for the API endpoint (e.g. `is1c`, `tk1a`).",
 			},
 		},
+		MarkdownDescription: "Get a Networking Suite SEG service access profile by name.",
 	}
 }
 
@@ -135,7 +136,9 @@ func (d *segServiceAccessProfileDataSource) Read(ctx context.Context, req dataso
 		}
 		next, _ := page.NextCursor.Get()
 		return page.Items, next, nil
-	}, func(profile v1.ReadServiceAccessProfile) string { return profile.Name })
+	}, func(profile v1.ReadServiceAccessProfile, name string) bool {
+		return strings.Contains(profile.Name, name)
+	})
 	if err != nil {
 		resp.Diagnostics.AddError("Read: Search Error", err.Error())
 		return

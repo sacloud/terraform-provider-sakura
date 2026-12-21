@@ -51,7 +51,6 @@ type segGatewayDataSourceModel struct {
 
 func (d *segGatewayDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Get information of a Networking Suite SEG Gateway by SRN or name. If both are specified, the SRN takes precedence. Name searches require exactly one matching gateway.",
 		Attributes: map[string]schema.Attribute{
 			"srn":              common.SchemaDataSourceSRN("Networking Suite SEG Gateway"),
 			"name":             common.SchemaDataSourceName("Networking Suite SEG Gateway"),
@@ -75,6 +74,7 @@ func (d *segGatewayDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Description: "The zone used for the API endpoint (e.g. `is1c`, `tk1a`).",
 			},
 		},
+		MarkdownDescription: "Get information of a Networking Suite SEG Gateway by SRN or name.",
 	}
 }
 
@@ -149,5 +149,5 @@ func findSEGGatewayByName(ctx context.Context, op interface {
 		}
 		next, _ := page.NextCursor.Get()
 		return page.Items, next, nil
-	}, func(gateway v1.ReadGateway) string { return gateway.Name })
+	}, func(gateway v1.ReadGateway, name string) bool { return gateway.Name == name })
 }

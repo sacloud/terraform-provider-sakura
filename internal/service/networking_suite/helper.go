@@ -44,7 +44,7 @@ func createSEGClient(zone string, apiClient *common.APIClient) (*nws_seg_v1.Clie
 	return segClient, nil
 }
 
-func findSEGByName[T any](ctx context.Context, name, kind string, list func(context.Context, string) ([]T, string, error), getName func(T) string) (*T, error) {
+func findSEGByName[T any](ctx context.Context, name, kind string, list func(context.Context, string) ([]T, string, error), comp func(T, string) bool) (*T, error) {
 	var found *T
 	cursor := ""
 	cursors := make(map[string]struct{})
@@ -54,7 +54,7 @@ func findSEGByName[T any](ctx context.Context, name, kind string, list func(cont
 			return nil, fmt.Errorf("failed to list networking suite SEG %ss: %w", kind, err)
 		}
 		for i := range items {
-			if getName(items[i]) != name {
+			if !comp(items[i], name) {
 				continue
 			}
 			if found != nil {

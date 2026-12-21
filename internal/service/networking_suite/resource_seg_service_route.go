@@ -101,7 +101,7 @@ func (r *segServiceRouteResource) Schema(ctx context.Context, _ resource.SchemaR
 				Create: true, Update: true, Delete: true,
 			}),
 		},
-		MarkdownDescription: "Manages a Networking Suite Service Endpoint Gateway service route. Services requiring hostname template parameters are not supported. Import using `zone/srn` or `srn` (using the provider's default zone).",
+		MarkdownDescription: "Manages a Networking Suite Service Endpoint Gateway service route. Import using `zone/srn` or `srn` (using the provider's default zone).",
 	}
 }
 

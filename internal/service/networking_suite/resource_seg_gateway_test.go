@@ -21,8 +21,11 @@ import (
 func TestAccSakuraNetworkingSuiteSEGGateway_basic(t *testing.T) {
 	const resourceName = "sakura_networking_suite_seg_gateway.foobar"
 	name := test.RandomName()
-	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
-	t.Setenv("SAKURA_ZONE", zone)
+	endpoint := os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG")
+	if endpoint == "" {
+		endpoint = networkingsuiteseg.DefaultAPIRootURL
+	}
+	region, zone := getRegionAndZone(t, endpoint)
 
 	var gateway v1.ReadGateway
 	var createdSRN string
@@ -78,8 +81,11 @@ func TestAccSakuraNetworkingSuiteSEGGateway_basic(t *testing.T) {
 func TestAccImportSakuraNetworkingSuiteSEGGateway_basic(t *testing.T) {
 	const resourceName = "sakura_networking_suite_seg_gateway.foobar"
 	name := test.RandomName()
-	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
-	t.Setenv("SAKURA_ZONE", zone)
+	endpoint := os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG")
+	if endpoint == "" {
+		endpoint = networkingsuiteseg.DefaultAPIRootURL
+	}
+	region, zone := getRegionAndZone(t, endpoint)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },

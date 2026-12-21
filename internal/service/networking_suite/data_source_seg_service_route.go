@@ -49,7 +49,6 @@ type segServiceRouteDataSourceModel struct {
 
 func (d *segServiceRouteDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Get a Networking Suite SEG service route by SRN or name. If both are specified, the SRN takes precedence. Name searches require exactly one matching service route.",
 		Attributes: map[string]schema.Attribute{
 			"srn":         common.SchemaDataSourceSRN("Networking Suite SEG Service Route"),
 			"name":        common.SchemaDataSourceName("Networking Suite SEG Service Route"),
@@ -77,6 +76,7 @@ func (d *segServiceRouteDataSource) Schema(_ context.Context, _ datasource.Schem
 				Description: "The zone used for the API endpoint (e.g. `is1c`, `tk1a`).",
 			},
 		},
+		MarkdownDescription: "Get a Networking Suite SEG service route by SRN or name.",
 	}
 }
 
@@ -122,7 +122,7 @@ func (d *segServiceRouteDataSource) Read(ctx context.Context, req datasource.Rea
 			}
 			next, _ := page.NextCursor.Get()
 			return page.Items, next, nil
-		}, func(route v1.ReadServiceRoute) string { return route.Name })
+		}, func(route v1.ReadServiceRoute, name string) bool { return route.Name == name })
 		if err != nil {
 			resp.Diagnostics.AddError("Read: Search Error", err.Error())
 			return

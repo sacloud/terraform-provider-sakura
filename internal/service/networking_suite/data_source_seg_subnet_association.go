@@ -51,7 +51,6 @@ type segSubnetAssociationDataSourceModel struct {
 
 func (d *segSubnetAssociationDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Get a Networking Suite SEG subnet association by SRN or name. If both are specified, the SRN takes precedence. Name searches require exactly one matching subnet association.",
 		Attributes: map[string]schema.Attribute{
 			"srn":         common.SchemaDataSourceSRN("Networking Suite SEG Subnet Association"),
 			"name":        common.SchemaDataSourceName("Networking Suite SEG Subnet Association"),
@@ -73,6 +72,7 @@ func (d *segSubnetAssociationDataSource) Schema(_ context.Context, _ datasource.
 				Description: "The zone of the subnet association. When specified, it is also used for the API endpoint (e.g. `is1c`, `tk1a`).",
 			},
 		},
+		MarkdownDescription: "Get a Networking Suite SEG subnet association by SRN or name.",
 	}
 }
 
@@ -115,12 +115,13 @@ func (d *segSubnetAssociationDataSource) Read(ctx context.Context, req datasourc
 			}
 			next, _ := page.NextCursor.Get()
 			return page.Items, next, nil
-		}, func(association v1.ReadSubnetAssociation) string { return association.Name })
+		}, func(association v1.ReadSubnetAssociation, name string) bool { return association.Name == name })
 		if err != nil {
 			resp.Diagnostics.AddError("Read: Search Error", err.Error())
 			return
 		}
 	}
+
 	data.SRN = sctypes.SRNValue(association.Srn)
 	data.Name = types.StringValue(association.Name)
 	data.GatewaySRN = sctypes.SRNValue(association.Gateway.Srn)

@@ -6,6 +6,7 @@ package networking_suite
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -15,6 +16,7 @@ import (
 	networkingsuiteseg "github.com/sacloud/sacloud-sdk-go/api/networking-suite-seg"
 	v1 "github.com/sacloud/sacloud-sdk-go/api/networking-suite-seg/apis/v1"
 	"github.com/sacloud/sacloud-sdk-go/common/saclient"
+	"github.com/sacloud/sacloud-sdk-go/srn"
 	"github.com/sacloud/terraform-provider-sakura/internal/common"
 	sctypes "github.com/sacloud/terraform-provider-sakura/internal/types"
 )
@@ -120,9 +122,53 @@ func (r *segSubnetAssociationResource) Create(ctx context.Context, req resource.
 		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to create networking suite SEG subnet association: %s", err))
 		return
 	}
+	if created == nil {
+		resp.Diagnostics.AddError("Create: API Error", "networking suite SEG subnet association creation returned an empty response")
+		return
+	}
 
-	resp.Diagnostics.Append(plan.updateState(ctx, created, zone)...)
-	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	createdSRN := created.Srn
+	created, err = waitForSEGSubnetAssociation(ctx, op, created)
+	if created != nil {
+		resp.Diagnostics.Append(plan.updateState(ctx, created, zone)...)
+		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	}
+	if err != nil {
+		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to wait for networking suite SEG subnet association[%s] creation or failure status: %s", createdSRN, err))
+	}
+}
+
+func waitForSEGSubnetAssociation(ctx context.Context, op networkingsuiteseg.SubnetAssociationAPI, association *v1.ReadSubnetAssociation) (*v1.ReadSubnetAssociation, error) {
+	waitCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
+
+	id, err := srn.Parse(association.Srn)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse subnet association SRN[%s]: %w", association.Srn, err)
+	}
+
+	for {
+		switch association.Status {
+		case v1.SubnetAssociationStatusSUBNETASSOCIATIONSTATUSCREATED:
+			return association, nil
+		case v1.SubnetAssociationStatusSUBNETASSOCIATIONSTATUSFAILED:
+			return nil, fmt.Errorf("subnet association[%s] entered failed status", association.Srn)
+		case v1.SubnetAssociationStatusSUBNETASSOCIATIONSTATUSCREATING:
+		default:
+			return nil, fmt.Errorf("subnet association[%s] entered unexpected status %q", association.Srn, association.Status)
+		}
+
+		select {
+		case <-waitCtx.Done():
+			return nil, fmt.Errorf("waiting for subnet association[%s]: %w", association.Srn, waitCtx.Err())
+		case <-time.After(10 * time.Second):
+		}
+
+		association, err = op.Read(waitCtx, id)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read subnet association[%s]: %w", id, err)
+		}
+	}
 }
 
 func (r *segSubnetAssociationResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {

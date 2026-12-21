@@ -21,6 +21,7 @@ import (
 	nws_seg "github.com/sacloud/sacloud-sdk-go/api/networking-suite-seg"
 	v1 "github.com/sacloud/sacloud-sdk-go/api/networking-suite-seg/apis/v1"
 	"github.com/sacloud/sacloud-sdk-go/common/saclient"
+	"github.com/sacloud/sacloud-sdk-go/srn"
 	"github.com/sacloud/terraform-provider-sakura/internal/common"
 	sctypes "github.com/sacloud/terraform-provider-sakura/internal/types"
 )
@@ -154,6 +155,52 @@ func (r *segGatewayResource) Create(ctx context.Context, req resource.CreateRequ
 		return
 	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	created, err = waitForSEGGateway(ctx, op, created, 5*time.Second)
+	if err != nil {
+		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed waiting for networking suite SEG gateway[%s] to be created: %s", plan.SRN.ValueString(), err))
+	}
+	if err := plan.updateState(created, zone); err != nil {
+		resp.Diagnostics.AddError("Create: Attribute Error", err.Error())
+		return
+	}
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
+}
+
+func waitForSEGGateway(ctx context.Context, op interface {
+	Read(context.Context, srn.SRN) (*v1.ReadGateway, error)
+}, gateway *v1.ReadGateway, pollInterval time.Duration) (*v1.ReadGateway, error) {
+	id, err := srn.Parse(gateway.Srn)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse gateway SRN[%s]: %w", gateway.Srn, err)
+	}
+
+	for {
+		switch gateway.Status {
+		case v1.GatewayStatusGATEWAYSTATUSCREATED:
+			return gateway, nil
+		case v1.GatewayStatusGATEWAYSTATUSFAILED:
+			return nil, fmt.Errorf("gateway[%s] entered failed status", gateway.Srn)
+		case v1.GatewayStatusGATEWAYSTATUSCREATING:
+		default:
+			return nil, fmt.Errorf("gateway[%s] entered unexpected status %q", gateway.Srn, gateway.Status)
+		}
+
+		select {
+		case <-ctx.Done():
+			return nil, fmt.Errorf("waiting for gateway[%s]: %w", gateway.Srn, ctx.Err())
+		case <-time.After(pollInterval):
+		}
+
+		current, err := op.Read(ctx, id)
+		if err != nil {
+			return nil, fmt.Errorf("failed to read gateway[%s]: %w", gateway.Srn, err)
+		}
+		gateway = current
+	}
 }
 
 func (r *segGatewayResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -267,15 +314,23 @@ func deleteSEGGateway(ctx context.Context, deleteGateway func(context.Context) e
 			return err
 		}
 		err := deleteGateway(ctx)
-		var problem *nws_seg.ProblemError
-		if err == nil || !saclient.IsConflictError(err) || !errors.As(err, &problem) ||
-			problem.Problem == nil || problem.Problem.GetCode() != string(v1.ConflictProblemDetailsCodeNWSSEG4090003) || attempt == maxAttempts {
+		if err == nil || !isSEGGatewayInUseConflict(err) || attempt == maxAttempts {
 			return err
 		}
 
 		tflog.Debug(ctx, "SEG gateway is in use, retrying delete", map[string]any{"attempt": attempt, "error": err.Error()})
 		time.Sleep(5 * time.Second)
 	}
+}
+
+func isSEGGatewayInUseConflict(err error) bool {
+	if err == nil || !saclient.IsConflictError(err) {
+		return false
+	}
+
+	var problemError *nws_seg.ProblemError
+	errorCode := string(v1.ConflictProblemDetailsCodeNWSSEG4090003)
+	return errors.As(err, &problemError) && problemError != nil && problemError.Code == errorCode
 }
 
 func (m *segGatewayResourceModel) updateState(gateway *v1.ReadGateway, zone string) error {
@@ -315,7 +370,6 @@ func flattenSEGGatewayClass(class v1.GatewayClass) (string, error) {
 		return "", fmt.Errorf("unsupported gateway class returned by API: %q", class)
 	}
 }
-
 func expandSEGDescription(description types.String) v1.OptString {
 	if description.IsNull() || description.IsUnknown() {
 		return v1.OptString{}

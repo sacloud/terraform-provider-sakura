@@ -21,8 +21,11 @@ import (
 func TestAccSakuraNetworkingSuiteSEGSubnetAssociation_basic(t *testing.T) {
 	const resourceName = "sakura_networking_suite_seg_subnet_association.foobar"
 	name := test.RandomName()
-	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
-	t.Setenv("SAKURA_ZONE", zone)
+	endpoint := os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG")
+	if endpoint == "" {
+		endpoint = networkingsuiteseg.DefaultAPIRootURL
+	}
+	region, zone := getRegionAndZone(t, endpoint)
 
 	var association v1.ReadSubnetAssociation
 	resource.Test(t, resource.TestCase{
@@ -57,8 +60,11 @@ func TestAccSakuraNetworkingSuiteSEGSubnetAssociation_basic(t *testing.T) {
 func TestAccImportSakuraNetworkingSuiteSEGSubnetAssociation_basic(t *testing.T) {
 	const resourceName = "sakura_networking_suite_seg_subnet_association.foobar"
 	name := test.RandomName()
-	region, zone := getRegionAndZone(t, os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG"))
-	t.Setenv("SAKURA_ZONE", zone)
+	endpoint := os.Getenv("SAKURA_ENDPOINTS_NETWORKING_SUITE_SEG")
+	if endpoint == "" {
+		endpoint = networkingsuiteseg.DefaultAPIRootURL
+	}
+	region, zone := getRegionAndZone(t, endpoint)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { test.AccPreCheck(t) },
@@ -168,12 +174,12 @@ resource "sakura_networking_suite_subnet" "foobar" {
 }
 
 resource "sakura_networking_suite_seg_gateway" "foobar" {
-  name               = "{{ .arg0 }}"
-  description        = "description"
-  region             = "{{ .arg1 }}"
-  zone               = "{{ .arg2 }}"
-  subnet_group_srn   = sakura_networking_suite_subnet_group.foobar.srn
-  gateway_class = "private_access_p2p"
+  name             = "{{ .arg0 }}"
+  description      = "description"
+  region           = "{{ .arg1 }}"
+  zone             = "{{ .arg2 }}"
+  subnet_group_srn = sakura_networking_suite_subnet_group.foobar.srn
+  gateway_class    = "private_access_p2p"
 }
 
 resource "sakura_networking_suite_address" "foobar" {

@@ -12,8 +12,9 @@ import (
 )
 
 type stringCustomFuncValidator struct {
-	fun  func(value string) error
-	desc string
+	fun       func(value string) error
+	desc      string
+	omitValue bool
 }
 
 var _ validator.String = stringCustomFuncValidator{}
@@ -36,9 +37,19 @@ func (v stringCustomFuncValidator) ValidateString(ctx context.Context, req valid
 
 	value := req.ConfigValue.ValueString()
 	if err := v.fun(value); err != nil {
-		resp.Diagnostics.AddAttributeError(req.Path, fmt.Sprintf("invalid value: %s", value), err.Error())
+		summary := "invalid value"
+		if !v.omitValue {
+			summary = fmt.Sprintf("invalid value: %s", value)
+		}
+		resp.Diagnostics.AddAttributeError(req.Path, summary, err.Error())
 		return
 	}
+}
+
+// WithoutValue omits the input from the diagnostic summary. The function's error must also avoid exposing it.
+func (v stringCustomFuncValidator) WithoutValue() stringCustomFuncValidator {
+	v.omitValue = true
+	return v
 }
 
 func StringFuncValidator(fun func(value string) error) stringCustomFuncValidator {
