@@ -31,6 +31,7 @@ Storage and Data:
 Database:
   - database
   - database_read_replica
+  - database_suite_mysql_service
   - enhanced_db
   - nosql
   - nosql_additional_nodes

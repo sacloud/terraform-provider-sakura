@@ -34,6 +34,7 @@ import (
 	"github.com/sacloud/terraform-provider-sakura/internal/service/cloudhsm"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/container_registry"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/database"
+	"github.com/sacloud/terraform-provider-sakura/internal/service/database_suite"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/dedicated_storage"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/disk"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/dns"
@@ -276,6 +277,7 @@ func (p *sakuraProvider) DataSources(_ context.Context) []func() datasource.Data
 		cloudhsm.NewCloudHSMPeerDataSource,
 		container_registry.NewContainerRegistryDataSource,
 		database.NewDatabaseDataSource,
+		database_suite.NewMySQLDataSource,
 		dedicated_storage.NewDedicatedStorageDataSource,
 		disk.NewDiskDataSource,
 		dns.NewDNSDataSource,
@@ -392,6 +394,7 @@ func (p *sakuraProvider) Resources(_ context.Context) []func() resource.Resource
 		container_registry.NewContainerRegistryResource,
 		database.NewDatabaseReadReplicaResource,
 		database.NewDatabaseResource,
+		database_suite.NewMySQLResource,
 		dedicated_storage.NewDedicatedStorageResource,
 		disk.NewDiskResource,
 		dns.NewDNSRecordResource,
