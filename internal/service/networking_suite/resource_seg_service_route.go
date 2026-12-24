@@ -122,14 +122,13 @@ func (r *segServiceRouteResource) Create(ctx context.Context, req resource.Creat
 		return
 	}
 
-	ctx, cancel := common.SetupTimeoutCreate(ctx, plan.Timeouts, common.Timeout5min)
+	ctx, cancel := common.SetupTimeoutCreate(ctx, plan.Timeouts, common.Timeout20min)
 	defer cancel()
 
 	zone := common.GetZone(plan.Zone, r.client, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
 	client, err := createSEGClient(zone, r.client)
 	if err != nil {
 		resp.Diagnostics.AddError("Create: API Client Error", fmt.Sprintf("failed to create networking suite SEG API client: %s", err))
@@ -163,7 +162,6 @@ func (r *segServiceRouteResource) Read(ctx context.Context, req resource.ReadReq
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
 	client, err := createSEGClient(zone, r.client)
 	if err != nil {
 		resp.Diagnostics.AddError("Read: API Client Error", fmt.Sprintf("failed to create networking suite SEG API client: %s", err))
@@ -198,14 +196,13 @@ func (r *segServiceRouteResource) Update(ctx context.Context, req resource.Updat
 		return
 	}
 
-	ctx, cancel := common.SetupTimeoutUpdate(ctx, plan.Timeouts, common.Timeout5min)
+	ctx, cancel := common.SetupTimeoutUpdate(ctx, plan.Timeouts, common.Timeout20min)
 	defer cancel()
 
 	zone := common.GetZone(plan.Zone, r.client, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
 	client, err := createSEGClient(zone, r.client)
 	if err != nil {
 		resp.Diagnostics.AddError("Update: API Client Error", fmt.Sprintf("failed to create networking suite SEG API client: %s", err))
@@ -239,7 +236,6 @@ func (r *segServiceRouteResource) Delete(ctx context.Context, req resource.Delet
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
 	client, err := createSEGClient(zone, r.client)
 	if err != nil {
 		resp.Diagnostics.AddError("Delete: API Client Error", fmt.Sprintf("failed to create networking suite SEG API client: %s", err))

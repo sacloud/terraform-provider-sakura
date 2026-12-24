@@ -96,7 +96,7 @@ func (r *segSubnetAssociationResource) Create(ctx context.Context, req resource.
 		return
 	}
 
-	ctx, cancel := common.SetupTimeoutCreate(ctx, plan.Timeouts, common.Timeout5min)
+	ctx, cancel := common.SetupTimeoutCreate(ctx, plan.Timeouts, common.Timeout20min)
 	defer cancel()
 
 	zone := common.GetZone(plan.Zone, r.client, &resp.Diagnostics)
@@ -122,26 +122,17 @@ func (r *segSubnetAssociationResource) Create(ctx context.Context, req resource.
 		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to create networking suite SEG subnet association: %s", err))
 		return
 	}
-	if created == nil {
-		resp.Diagnostics.AddError("Create: API Error", "networking suite SEG subnet association creation returned an empty response")
+
+	created, err = waitForSEGSubnetAssociation(ctx, op, created)
+	if err != nil {
+		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to wait for networking suite SEG subnet association[%s] creation or failure status: %s", created.Srn, err))
 		return
 	}
-
-	createdSRN := created.Srn
-	created, err = waitForSEGSubnetAssociation(ctx, op, created)
-	if created != nil {
-		resp.Diagnostics.Append(plan.updateState(ctx, created, zone)...)
-		resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
-	}
-	if err != nil {
-		resp.Diagnostics.AddError("Create: API Error", fmt.Sprintf("failed to wait for networking suite SEG subnet association[%s] creation or failure status: %s", createdSRN, err))
-	}
+	resp.Diagnostics.Append(plan.updateState(ctx, created, zone)...)
+	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 
 func waitForSEGSubnetAssociation(ctx context.Context, op networkingsuiteseg.SubnetAssociationAPI, association *v1.ReadSubnetAssociation) (*v1.ReadSubnetAssociation, error) {
-	waitCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
-	defer cancel()
-
 	id, err := srn.Parse(association.Srn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse subnet association SRN[%s]: %w", association.Srn, err)
@@ -159,12 +150,12 @@ func waitForSEGSubnetAssociation(ctx context.Context, op networkingsuiteseg.Subn
 		}
 
 		select {
-		case <-waitCtx.Done():
-			return nil, fmt.Errorf("waiting for subnet association[%s]: %w", association.Srn, waitCtx.Err())
+		case <-ctx.Done():
+			return nil, fmt.Errorf("waiting for subnet association[%s]: %w", association.Srn, ctx.Err())
 		case <-time.After(10 * time.Second):
 		}
 
-		association, err = op.Read(waitCtx, id)
+		association, err = op.Read(ctx, id)
 		if err != nil {
 			return nil, fmt.Errorf("failed to read subnet association[%s]: %w", id, err)
 		}
@@ -222,7 +213,6 @@ func (r *segSubnetAssociationResource) Delete(ctx context.Context, req resource.
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
 	client, err := createSEGClient(zone, r.client)
 	if err != nil {
 		resp.Diagnostics.AddError("Delete: API Client Error", fmt.Sprintf("failed to create networking suite SEG API client: %s", err))
