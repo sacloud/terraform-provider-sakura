@@ -7,7 +7,7 @@ import "fmt"
 
 var (
 	// Version app version
-	Version = "3.17.0"
+	Version = "3.18.0"
 	// Revision git commit short commithash
 	Revision = "xxxxxx" // set on build
 )
