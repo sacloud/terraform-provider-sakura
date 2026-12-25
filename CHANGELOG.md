@@ -1,5 +1,15 @@
 # Changelog
 
+## [v3.18.0](https://github.com/sacloud/terraform-provider-sakura/compare/v3.17.0...v3.18.0) - 2026-12-25
+
+### 🚀 New Features
+- Add Database Suite MySQL resources by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/420
+- Add Networking Suite SEG resources by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/421
+### Other Changes
+- enhanced_lb: Fix inconsistent error between [] and null by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/414
+- Update sacloud-sdk-go to v0.10.1 by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/418
+- [chore] add mise.toml to lock tools by @shyouhei in https://github.com/sacloud/terraform-provider-sakura/pull/419
+
 ## [v3.17.0](https://github.com/sacloud/terraform-provider-sakura/compare/v3.16.1...v3.17.0) - 2026-12-14
 
 ### 🚀 New Features
