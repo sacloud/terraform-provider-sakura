@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int32validator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/function"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -22,6 +23,7 @@ import (
 	"github.com/sacloud/terraform-provider-sakura/internal/common"
 	"github.com/sacloud/terraform-provider-sakura/internal/common/utils"
 	"github.com/sacloud/terraform-provider-sakura/internal/desc"
+	sakurafunc "github.com/sacloud/terraform-provider-sakura/internal/function"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/addon"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/apigw"
 	"github.com/sacloud/terraform-provider-sakura/internal/service/apprun_dedicated"
@@ -318,6 +320,10 @@ func (p *sakuraProvider) DataSources(_ context.Context) []func() datasource.Data
 		networking_suite.NewAddressDataSource,
 		networking_suite.NewSubnetGroupDataSource,
 		networking_suite.NewSubnetDataSource,
+		networking_suite.NewSEGServiceAccessProfileDataSource,
+		networking_suite.NewSEGGatewayDataSource,
+		networking_suite.NewSEGServiceRouteDataSource,
+		networking_suite.NewSEGSubnetAssociationDataSource,
 		nfs.NewNFSDataSource,
 		nosql.NewNosqlDataSource,
 		object_storage.NewObjectStorageBucketDataSource,
@@ -441,6 +447,9 @@ func (p *sakuraProvider) Resources(_ context.Context) []func() resource.Resource
 		networking_suite.NewSubnetGroupResource,
 		networking_suite.NewSubnetResource,
 		networking_suite.NewInterfaceConnectionResource,
+		networking_suite.NewSEGGatewayResource,
+		networking_suite.NewSEGServiceRouteResource,
+		networking_suite.NewSEGSubnetAssociationResource,
 		nfs.NewNFSResource,
 		nosql.NewNosqlAdditionalNodesResource,
 		nosql.NewNosqlResource,
@@ -482,6 +491,12 @@ func (p *sakuraProvider) Resources(_ context.Context) []func() resource.Resource
 		workflows.NewWorkflowsResource,
 		workflows.NewWorkflowsRevisionAliasResource,
 		// ...他のリソースも同様に追加...
+	}
+}
+
+func (p *sakuraProvider) Functions(_ context.Context) []func() function.Function {
+	return []func() function.Function{
+		sakurafunc.NewSRNParseFunction,
 	}
 }
 

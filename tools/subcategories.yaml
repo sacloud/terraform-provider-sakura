@@ -51,6 +51,10 @@ Networking:
   - networking_suite_subnet_group
   - networking_suite_subnet
   - networking_suite_interface_connection
+  - networking_suite_seg_gateway
+  - networking_suite_seg_service_access_profile
+  - networking_suite_seg_service_route
+  - networking_suite_seg_subnet_association
   - packet_filter
   - packet_filter_rules
   - seg 
