@@ -4,11 +4,14 @@ page_title: "sakura_ondemand_db Resource - sakura"
 subcategory: "Database"
 description: |-
   Manages an OnDemand Database.
+  The Ondemand Database service will be sunset at the end of August 2027. See the announcement for more details: https://cloud.sakura.ad.jp/news/2026/10/29/ondemand-database-deprecation/
 ---
 
 # sakura_ondemand_db (Resource)
 
 Manages an OnDemand Database.
+
+The Ondemand Database service will be sunset at the end of August 2027. See the announcement for more details: https://cloud.sakura.ad.jp/news/2026/10/29/ondemand-database-deprecation/
 
 ## Example Usage
 

@@ -79,7 +79,9 @@ func (d *onDemandDBDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 				Description: "The value of max connections setting",
 			},
 		},
-		MarkdownDescription: "Get information about an existing OnDemand Database.",
+		MarkdownDescription: "Get information about an existing OnDemand Database.\n\n" +
+			"The Ondemand Database service will be sunset at the end of August 2027. See the announcement for more details: https://cloud.sakura.ad.jp/news/2026/10/29/ondemand-database-deprecation/",
+		DeprecationMessage: "The Ondemand Database service will be sunset at the end of August 2027.",
 	}
 }
 
