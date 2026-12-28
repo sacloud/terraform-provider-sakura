@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"regexp"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -122,6 +123,30 @@ func TestAccImportSakuraDatabaseSuiteMySQLService_basic(t *testing.T) {
 	})
 }
 
+func TestAccSakuraDatabaseSuiteMySQLService_validation_settings(t *testing.T) {
+	rand := test.RandomName()
+	zone := os.Getenv("SAKURA_ZONE")
+	if zone == "" {
+		zone = "is1a"
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { test.AccPreCheck(t) },
+		ProtoV6ProviderFactories: test.AccProtoV6ProviderFactories,
+		CheckDestroy:             testCheckSakuraDatabaseSuiteMySQLServiceDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config:      test.BuildConfigWithArgs(testAccSakuraDatabaseSuiteMySQLService_unknownSetting, rand, zone, "0.1.2", "4core_8gb_100gb"),
+				ExpectError: regexp.MustCompile(`engine_version\[0.1.2\] not found. Available versions`),
+			},
+			{
+				Config:      test.BuildConfigWithArgs(testAccSakuraDatabaseSuiteMySQLService_unknownSetting, rand, zone, "9.7.4", "100core_100gb_100gb"),
+				ExpectError: regexp.MustCompile(`instance_type\[100core_100gb_100gb\] not found. Available instance types`),
+			},
+		},
+	})
+}
+
 func testCheckSakuraDatabaseSuiteMySQLServiceDestroy(state *terraform.State) error {
 	for _, rs := range state.RootModule().Resources {
 		if rs.Type != "sakura_database_suite_mysql_service" || rs.Primary.Attributes["srn"] == "" {
@@ -197,6 +222,23 @@ resource "sakura_database_suite_mysql_service" "test" {
 
   backup = {
     enabled = false
+  }
+}
+`
+
+const testAccSakuraDatabaseSuiteMySQLService_unknownSetting = `
+resource "sakura_database_suite_mysql_service" "test" {
+  name                = "{{ .arg0 }}"
+  engine_version      = "{{ .arg2 }}"
+  instance_type       = "{{ .arg3 }}"
+  user                = "db_admin"
+  password_wo         = "Example-password-123!"
+  password_wo_version = 1
+  zone                = "{{ .arg1 }}"
+
+  maintenance = {
+    day_of_week = "mon"
+    start_time  = "02:00"
   }
 }
 `

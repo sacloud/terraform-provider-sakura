@@ -79,7 +79,9 @@ func GetZone(zone basetypes.StringValue, client *APIClient, diags *diag.Diagnost
 
 	z := zone.ValueString()
 	if err := utils.StringInSlice(client.zones, "zone", z, false); err != nil {
-		diags.AddError("Get zone error", err.Error())
+		if diags != nil {
+			diags.AddError("Get zone error", err.Error())
+		}
 		return ""
 	}
 
