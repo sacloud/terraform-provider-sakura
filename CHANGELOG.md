@@ -1,5 +1,10 @@
 # Changelog
 
+## [v3.18.1](https://github.com/sacloud/terraform-provider-sakura/compare/v3.18.0...v3.18.1) - 2026-12-28
+
+### Other Changes
+- ondemand_db: Add sunset schedule to the description by @repeatedly in https://github.com/sacloud/terraform-provider-sakura/pull/423
+
 ## [v3.18.0](https://github.com/sacloud/terraform-provider-sakura/compare/v3.17.0...v3.18.0) - 2026-12-25
 
 ### 🚀 New Features
