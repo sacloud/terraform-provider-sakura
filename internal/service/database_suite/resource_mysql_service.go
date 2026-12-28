@@ -264,6 +264,11 @@ func (r *mysqlResource) Create(ctx context.Context, req resource.CreateRequest, 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if err := validateMySQLConfig(ctx, zone, r.client, &plan); err != nil {
+		resp.Diagnostics.AddError("Create: Attribute Error", err.Error())
+		return
+	}
+
 	api, operations, err := r.apis(zone)
 	if err != nil {
 		resp.Diagnostics.AddError("Create: API Client Error", err.Error())
@@ -361,6 +366,11 @@ func (r *mysqlResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+	if err := validateMySQLConfig(ctx, zone, r.client, &plan); err != nil {
+		resp.Diagnostics.AddError("Update: Attribute Error", err.Error())
+		return
+	}
+
 	api, operations, err := r.apis(zone)
 	if err != nil {
 		resp.Diagnostics.AddError("Update: API Client Error", err.Error())
@@ -507,6 +517,61 @@ func createMySQLClient(zone string, apiClient *common.APIClient) (*v1.Client, er
 		return nil, fmt.Errorf("failed to create database suite API client: %w", err)
 	}
 	return dbClient, nil
+}
+
+func validateMySQLConfig(ctx context.Context, zone string, client *common.APIClient, model *mysqlResourceModel) error {
+	mysqlClient, err := createMySQLClient(zone, client)
+	if err != nil {
+		return fmt.Errorf("failed to create API client: %w", err)
+	}
+	catalog := dbsuite.NewCatalogOp(mysqlClient)
+
+	dbVersions, err := catalog.ListDbVersions(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to list DB versions: %w", err)
+	} else {
+		found := false
+		for _, vers := range dbVersions {
+			for _, v := range vers.Versions {
+				if v.Version == model.EngineVersion.ValueString() {
+					found = true
+					break
+				}
+			}
+		}
+		if !found {
+			availableVersions := make([]string, 0)
+			for _, vers := range dbVersions {
+				for _, v := range vers.Versions {
+					availableVersions = append(availableVersions, v.Version)
+				}
+			}
+			return fmt.Errorf("engine_version[%s] not found. Available versions: %v", model.EngineVersion.ValueString(), availableVersions)
+		}
+	}
+
+	instanceTypes, err := catalog.ListInstanceTypes(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to list instance types: %w", err)
+	} else {
+		found := false
+		for _, t := range instanceTypes {
+			if t.InstanceType == model.InstanceType.ValueString() {
+				// TODO: Check the instance type is deprecated or not
+				found = true
+				break
+			}
+		}
+		if !found {
+			availableInstanceTypes := make([]string, 0)
+			for _, t := range instanceTypes {
+				availableInstanceTypes = append(availableInstanceTypes, t.InstanceType)
+			}
+			return fmt.Errorf("instance_type[%s] not found. Available instance types: %v", model.InstanceType.ValueString(), availableInstanceTypes)
+		}
+	}
+
+	return nil
 }
 
 func (m *mysqlResourceModel) createRequest(password string) v1.ProvisionRequest {
